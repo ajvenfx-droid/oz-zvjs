@@ -92,5 +92,22 @@
       · <a href="{{ url_for('anketa.spravca') }}">Správa stránky</a>
     </div>
   </footer>
+  <script>
+    // pri každom poli s heslom tlačidlo „oko“ na zobrazenie hesla
+    document.querySelectorAll('input[type="password"]').forEach(function (vstup) {
+      var obal = document.createElement('span'); obal.className = 'heslo-obal';
+      vstup.parentNode.insertBefore(obal, vstup); obal.appendChild(vstup);
+      var b = document.createElement('button');
+      b.type = 'button'; b.className = 'heslo-oko'; b.title = 'Zobraziť heslo'; b.setAttribute('aria-label', 'Zobraziť heslo');
+      b.innerHTML = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></svg>';
+      b.addEventListener('click', function () {
+        var skryte = vstup.type === 'password';
+        vstup.type = skryte ? 'text' : 'password';
+        b.classList.toggle('heslo-oko--zobrazene', skryte);
+        b.title = skryte ? 'Skryť heslo' : 'Zobraziť heslo'; b.setAttribute('aria-label', b.title);
+      });
+      obal.appendChild(b);
+    });
+  </script>
 </body>
 </html>

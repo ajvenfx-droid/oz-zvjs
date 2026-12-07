@@ -803,3 +803,12 @@ body { font-variant-numeric: lining-nums; font-feature-settings: "lnum" 1; }
 .zoznam-clenov__zoradenie { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 24px; margin: 14px 0; }
 .zoznam-clenov__zoradenie select { margin-left: 8px; }
 .zoznam-clenov__hladat { flex: 1 1 320px; max-width: 520px; }
+/* Oko pri hesle */
+.heslo-obal { position: relative; display: block; }
+.heslo-obal input { width: 100%; padding-right: 44px !important; box-sizing: border-box; }
+.heslo-oko { position: absolute; right: 6px; top: 50%; transform: translateY(-50%); background: none; border: 0; padding: 4px 6px;
+  cursor: pointer; color: #8a7a4a; line-height: 0; }
+.heslo-oko:hover { color: var(--zlata-tmava); }
+.heslo-oko--zobrazene { color: var(--zlata-tmava); }
+.heslo-oko--zobrazene svg { stroke-width: 2.5; }
+input[type="password"]::-ms-reveal { display: none; }
