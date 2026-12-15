@@ -812,3 +812,11 @@ body { font-variant-numeric: lining-nums; font-feature-settings: "lnum" 1; }
 .heslo-oko--zobrazene { color: var(--zlata-tmava); }
 .heslo-oko--zobrazene svg { stroke-width: 2.5; }
 input[type="password"]::-ms-reveal { display: none; }
+/* Horná lišta v mobile – položky sa zalomia do riadkov namiesto vytečenia mimo obrazovky */
+.lista-uctu { flex-wrap: wrap; row-gap: 6px; }
+.lista-meno, .lista-uctu .verzia { white-space: nowrap; }
+@media (max-width: 600px) {
+  .lista-uctu { justify-content: center; gap: 6px 14px; padding: 6px 10px; }
+  .lista-zobrazenie select { max-width: 100%; }
+  .lista-uctu .lista-zobrazenie { flex-basis: 100%; display: flex; justify-content: center; }
+}
