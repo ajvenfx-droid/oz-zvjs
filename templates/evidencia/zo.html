@@ -130,6 +130,21 @@
         Predseda a podpredseda majú prístup na zmeny členov tejto ZO a dostávajú upozornenia, keď si člen zmení údaje.</p>
     {% endif %}
   </section>
+  {% if zmeny %}
+    <section id="zmeny" class="zoznam-clenov" hidden>
+      <h1 class="nadpis">Zmeny údajov</h1>
+      <p class="info">Počet zmien: <strong>{{ zmeny|length }}</strong> · posledná {{ zmeny[0].cas }}</p>
+      <div class="tabulka-obal"><table class="tabulka">
+        <thead><tr><th>Kedy</th><th>Člen</th><th>Zmena</th></tr></thead>
+        <tbody>
+          {% for z in zmeny %}
+            <tr><td>{{ z.cas }}</td><td>{{ z.meno }} ({{ z.cislo }})</td>
+              <td>{% for st, stare, nove in z.zmeny %}{{ st|stlpec }}: {{ stare or '–' }} → <strong>{{ nove or '–' }}</strong><br>{% endfor %}</td></tr>
+          {% endfor %}
+        </tbody>
+      </table></div>
+    </section>
+  {% endif %}
   {# člen vybraný z návrhov našepkávača alebo šípkami na karte → zoznam pod kartou sa nezobrazuje #}
   {% set bez_zoznamu = karta and (request.args.get('vyber') or request.args.get('clen')) %}
   <details class="zoznam-clenov zo-zoznam" id="zoznam"{% if bez_zoznamu %} hidden{% endif %}{% if not karta %} open{% endif %}>
@@ -165,20 +180,6 @@
         </select></label>
       <a href="{{ url_for('evidencia.archiv_zo', slug=zo.slug) }}">Zobraziť archív odídených</a>
     </form>
-  {% if zmeny %}
-    <div id="zmeny" class="zmeny-clenov" hidden>
-      <p><strong>Zmeny údajov od členov</strong> ({{ zmeny|length }}, posledná {{ zmeny[0].cas }})</p>
-      <div class="tabulka-obal"><table class="tabulka">
-        <thead><tr><th>Kedy</th><th>Člen</th><th>Zmena</th></tr></thead>
-        <tbody>
-          {% for z in zmeny %}
-            <tr><td>{{ z.cas }}</td><td>{{ z.meno }} ({{ z.cislo }})</td>
-              <td>{% for st, stare, nove in z.zmeny %}{{ st|stlpec }}: {{ stare or '–' }} → <strong>{{ nove or '–' }}</strong><br>{% endfor %}</td></tr>
-          {% endfor %}
-        </tbody>
-      </table></div>
-    </div>
-  {% endif %}
   {% if clenovia %}
     {% set odkazove_stlpce = ['Identifikačné číslo', 'Meno poisteného', 'Priezvisko / Názov poisteného'] %}
     <div class="tabulka-obal">
@@ -211,10 +212,13 @@
     function nastavOtvorenu(c, ano) { if (c.tagName === 'DETAILS') c.open = ano; else c.hidden = !ano; }
     // hlavné tlačidlá fungujú ako záložky: kliknutie na otvorenú záložku ju nezatvorí, obsah sa mení len prepnutím
     function ukazCast(id) {
-      ['zoznam', 'struktura'].forEach(function (i) { nastavOtvorenu(document.getElementById(i), i === id); });
-      document.querySelectorAll('.zo-zalozka').forEach(function (a) {
-        if (a.dataset.cast === id) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current');
+      ['zoznam', 'struktura', 'zmeny'].forEach(function (i) { var c = document.getElementById(i); if (c) nastavOtvorenu(c, i === id); });
+      // Zmeny údajov sú podzáložka Zoznamu členov → Zoznam členov ostane zvýraznený
+      document.querySelectorAll('.zo-zalozka, .zo-odkazy [data-cast]').forEach(function (a) {
+        var hl = a.classList.contains('zo-zalozka') && id === 'zmeny' ? 'zoznam' : id;
+        if (a.dataset.cast === hl) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current');
       });
+      ukazOdkazy(id === 'zoznam' || id === 'zmeny');
     }
     function prepniCast(id) {
       var c = document.getElementById(id);
@@ -229,14 +233,13 @@
     document.querySelector('#zoznam > summary').addEventListener('click', function (e) { e.preventDefault(); prepniCast('zoznam'); });
     if (document.getElementById('zoznam').open) ukazCast('zoznam');
     // odkazy Archív / Evidencia pohybu / Zmeny údajov od členov sú viditeľné len pri otvorenom Zozname členov
-    (function () {
-      var zoznam = document.getElementById('zoznam');
-      function ukaz() { document.querySelectorAll('.len-so-zoznamom').forEach(function (a) { a.hidden = !zoznam.open; }); }
-      zoznam.addEventListener('toggle', ukaz); ukaz();
-    })();
+    function ukazOdkazy(ano) {
+      document.querySelectorAll('.len-so-zoznamom').forEach(function (a) { a.classList.toggle('zo-skryte', !ano); a.tabIndex = ano ? 0 : -1; });
+    }
+    ukazOdkazy(document.getElementById('zoznam').open);
     if (location.hash === '#!zoznam' || location.hash === '#!struktura' || location.hash === '#!zmeny') {
-      ukazCast(location.hash === '#!struktura' ? 'struktura' : 'zoznam');
-      if (location.hash === '#!zmeny' && document.getElementById('zmeny')) document.getElementById('zmeny').hidden = false;
+      var cast = location.hash.slice(2);
+      ukazCast(document.getElementById(cast) ? cast : 'zoznam');
     } else if (location.hash === '#zoznam' || location.hash === '#struktura') {
       ukazCast(location.hash.slice(1));
       // prehliadač by stránku posunul na kotvu; necháme ju hore, aby boli záložky viditeľné
