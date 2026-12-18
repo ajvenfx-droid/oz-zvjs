@@ -1,10 +1,11 @@
 {# Hlavička ZO so záložkami – rovnaká na stránke ZO aj na stránkach Benefity, Dotazníky, Prezenčná listina a Voľby.
    Parametre: slug_zo, aktivna ('zoznam', 'struktura', 'benefity', 'dotazniky', 'prezencna', 'volby',
-   'vyrocia', 'odmeny', alebo podzáložky Zoznamu členov 'archiv', 'kvartal', 'fotky'). #}
+   'vyrocia', 'odmeny', alebo podzáložky Zoznamu členov 'archiv', 'kvartal', 'fotky';
+   'clen' = úprava / nový člen pod Zoznamom členov). #}
 {% set h = zo_hlavicka(slug_zo) %}
 {% if h %}
 {% set na_zo = aktivna in ('zoznam', 'struktura') %}
-{% set podzalozka = aktivna in ('archiv', 'kvartal', 'fotky') %}
+{% set podzalozka = aktivna in ('archiv', 'kvartal', 'fotky', 'clen') %}
 {% set zo_url = url_for('evidencia.zo', slug=slug_zo) %}
 {% macro tlacidlo(kluc, nazov, adresa) %}<a class="tlacidlo tlacidlo--sekundarne" href="{{ adresa }}"{% if kluc == aktivna %} aria-current="true"{% endif %}>{{ nazov }}</a>{% endmacro %}
 {% macro odkaz(kluc, nazov, adresa) %}<a{% if na_zo %} class="len-so-zoznamom zo-skryte"{% endif %} href="{{ adresa }}"{% if kluc == aktivna %} aria-current="true"{% endif %}>{{ nazov }}</a>{% endmacro %}
