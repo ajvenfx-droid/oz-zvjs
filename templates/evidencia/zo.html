@@ -155,8 +155,19 @@
           onsubmit="if (!this.hladat.value) this.action += '#zoznam';">
       <input type="text" name="hladat" value="{{ hladat }}" placeholder="Hľadať priezvisko, meno, číslo, e-mail…"
              list="mena-clenov" autocomplete="off" class="zoznam-clenov__hladat"
-             oninput="if ([].some.call(document.getElementById('mena-clenov').options, function (o) { return o.value === this.value; }, this)) this.form.submit();">
-      <datalist id="mena-clenov">{% for m in mena %}<option value="{{ m }}">{% endfor %}</datalist>
+             oninput="naseptavac(this);">
+      <datalist id="mena-clenov"></datalist>
+      <script>
+        // našepkávač mien: ponuka sa ukáže až keď sa začne písať, nie celý zoznam pri kliknutí do poľa
+        var MENA_CLENOV = {{ mena|tojson }};
+        function naseptavac(pole) {
+          var hodnota = pole.value, dl = document.getElementById('mena-clenov');
+          if (hodnota && MENA_CLENOV.indexOf(hodnota) >= 0) { pole.form.submit(); return; }
+          dl.innerHTML = '';
+          if (!hodnota.trim()) return;
+          MENA_CLENOV.forEach(function (m) { var o = document.createElement('option'); o.value = m; dl.appendChild(o); });
+        }
+      </script>
       <button type="submit" class="tlacidlo tlacidlo--sekundarne">Hľadať</button>
       {% if hladat %}<a href="{{ url_for('evidencia.zo', slug=zo.slug, zoradit=zoradit) }}#zoznam">✕ Zrušiť hľadanie</a>{% endif %}
       {% if moze_menit %}<a class="tlacidlo" href="{{ url_for('evidencia.uprav_clena', slug=zo.slug) }}">+ Pridať člena</a>{% endif %}
