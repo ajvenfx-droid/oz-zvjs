@@ -841,7 +841,10 @@ input[type="password"]::-ms-reveal { display: none; }
   main.obsah:has(> .zo-bok) { max-width: 1440px; display: grid; grid-template-columns: 240px minmax(0, 1fr); column-gap: 28px; row-gap: 0; align-items: start; }
   main.obsah:has(> .zo-bok) > * { grid-column: 2; }
   main.obsah:has(> .zo-bok) > .zo-hlava, main.obsah:has(> .zo-bok) > .oznam { grid-column: 1 / -1; }
-  main.obsah:has(> .zo-bok) > .zo-bok { grid-column: 1; grid-row: span 200; position: sticky; top: 16px; margin: 0; }
+  /* ľavé menu ostane pod hornou lištou; ak je vyššie než okno, kolieskom nad ním sa roluje samo (nie zoznam) */
+  main.obsah:has(> .zo-bok) > .zo-bok { grid-column: 1; grid-row: span 200; position: sticky; margin: 0;
+    top: calc(var(--zo-hore, 0px) + 16px); max-height: calc(100vh - var(--zo-hore, 0px) - 32px);
+    overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; padding-right: 4px; }
   .zo-bok .zo-bok__tlacidla { flex-direction: column; flex-wrap: nowrap; align-items: stretch; gap: 8px; }
   .zo-bok .zo-bok__tlacidla .tlacidlo { width: 100%; text-align: left; margin: 0; }
   .zo-bok .zo-odkazy { flex-direction: column; gap: 0; margin-top: 18px; border-top: 1px solid #e5dcc3; padding-top: 8px; }

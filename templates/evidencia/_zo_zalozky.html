@@ -39,14 +39,24 @@
   <script>
     // prepnutie záložky (aj na inú stránku) neposunie stránku ani ľavé menu – pozícia sa zachová
     (function () {
-      var kluc = 'zoBokY';
+      var kluc = 'zoBokY', bok = document.currentScript.closest('.zo-bok');
+      // výška prilepenej hornej lišty → ľavé menu sa prilepí tesne pod ňu
+      function hore() { var h = document.querySelector('.hlavicka'); document.documentElement.style.setProperty('--zo-hore', (h ? h.offsetHeight : 0) + 'px'); }
+      hore(); window.addEventListener('resize', hore); window.addEventListener('load', hore);
       document.querySelectorAll('.zo-bok a[href]').forEach(function (a) {
-        a.addEventListener('click', function () { try { sessionStorage.setItem(kluc, String(window.scrollY)); } catch (e) {} });
+        a.addEventListener('click', function () { try { sessionStorage.setItem(kluc, String(window.scrollY)); sessionStorage.setItem('zoBokS', String(bok.scrollTop)); } catch (e) {} });
       });
       var y = null;
-      try { y = sessionStorage.getItem(kluc); sessionStorage.removeItem(kluc); } catch (e) {}
+      try { y = sessionStorage.getItem(kluc); sessionStorage.removeItem(kluc); var s = sessionStorage.getItem('zoBokS'); sessionStorage.removeItem('zoBokS'); if (s) bok.scrollTop = parseFloat(s); } catch (e) {}
       if (y !== null) {
-        var obnov = function () { window.scrollTo(0, parseFloat(y)); };
+        // krátka stránka by sa nedala odrolovať na pôvodné miesto a menu by poskočilo → doplníme miesto dole
+        var obnov = function () {
+          var m = bok.parentElement, chyba = parseFloat(y) + window.innerHeight - document.documentElement.scrollHeight;
+          if (chyba > 0 && window.matchMedia('(min-width: 1000px)').matches) m.style.minHeight = (m.offsetHeight + chyba) + 'px';
+          window.scrollTo(0, parseFloat(y));
+          var dole = parseFloat(getComputedStyle(bok).top) - bok.getBoundingClientRect().top;
+          if (dole > 0 && window.matchMedia('(min-width: 1000px)').matches) { m.style.minHeight = (m.offsetHeight + dole) + 'px'; window.scrollTo(0, parseFloat(y)); }
+        };
         obnov(); window.addEventListener('load', function () { setTimeout(obnov, 0); });
         document.addEventListener('DOMContentLoaded', obnov);
       }
