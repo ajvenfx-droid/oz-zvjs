@@ -36,5 +36,21 @@
       {{ tlacidlo('vyrocia', 'Výročia členstva', url_for('evidencia.vyrocia_zo', slug=slug_zo)) }}
       {% if h.menit %}{{ tlacidlo('odmeny', 'Odmeny podľa členstva', url_for('evidencia.odmeny_zo', slug=slug_zo)) }}{% endif %}
     </div>
+  <script>
+    // prepnutie záložky (aj na inú stránku) neposunie stránku ani ľavé menu – pozícia sa zachová
+    (function () {
+      var kluc = 'zoBokY';
+      document.querySelectorAll('.zo-bok a[href]').forEach(function (a) {
+        a.addEventListener('click', function () { try { sessionStorage.setItem(kluc, String(window.scrollY)); } catch (e) {} });
+      });
+      var y = null;
+      try { y = sessionStorage.getItem(kluc); sessionStorage.removeItem(kluc); } catch (e) {}
+      if (y !== null) {
+        var obnov = function () { window.scrollTo(0, parseFloat(y)); };
+        obnov(); window.addEventListener('load', function () { setTimeout(obnov, 0); });
+        document.addEventListener('DOMContentLoaded', obnov);
+      }
+    })();
+  </script>
 </nav>
 {% endif %}

@@ -1373,6 +1373,15 @@ def archiv_clen(slug, zaznam_id):
              "foto": bool(nacitaj_foto(get_db(), z["kluc"]) or nacitaj_foto(get_db(), kluc_clena(u))),
              "polia": [(k, v) for k, v in u.items()
                        if v and k not in (PREDCHADZAJUCE, "Identifikačné číslo") and k.lower() != "číslo"]}
+    # dĺžka členstva, akú mal (od vstupu po výstup, aj s jeho predošlými obdobiami z archívu)
+    od = _den(vstup_do_odborov(u))
+    if od:
+        do = _den(u.get("Dátum výstupu z poistenia")) or _den(z["archivovane"])
+        ja = osoby(u)
+        obdobia = {(a_od, a_do, "") for o, a_od, a_do in _archiv_obdobi(get_db()) if ja and (o & ja)}
+        if do:
+            obdobia.add((od, do, ""))
+        karta["dlzka"] = dlzka_clenstva(sorted(obdobia)) if obdobia else ""
     return render_template("evidencia/archiv_clen.html", zo=zo, z=z, karta=karta)
 
 
