@@ -230,8 +230,9 @@
     function nastavOtvorenu(c, ano) { if (c.tagName === 'DETAILS') c.open = ano; else c.hidden = !ano; }
     function prepniCast(id) {
       var c = document.getElementById(id);
-      if (c.hidden && c.tagName === 'DETAILS') {  // zoznam pod kartou vybraného člena nie je → otvoríme celý zoznam
-        location.href = {{ url_for('evidencia.zo', slug=zo.slug)|tojson }} + '#zoznam'; return false;
+      // je otvorená karta člena (vybraný/vyhľadaný člen) → kartu a hľadanie zrušíme a ukážeme len vybranú časť
+      if (document.querySelector('.karta-clena') || (c.hidden && c.tagName === 'DETAILS')) {
+        location.href = {{ url_for('evidencia.zo', slug=zo.slug)|tojson }} + '#' + id; return false;
       }
       nastavOtvorenu(c, !jeOtvorena(c));
       ['zoznam', 'struktura'].forEach(function (i) { if (i !== id && jeOtvorena(c)) nastavOtvorenu(document.getElementById(i), false); });
