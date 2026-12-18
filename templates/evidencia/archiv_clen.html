@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}{{ karta.meno }} – archív ZO {{ zo.mesto }} – {{ nazov_zvazu }}{% endblock %}
+{% block content %}
+  {% set slug_zo, aktivna = zo.slug, 'archiv' %}{% include "evidencia/_zo_zalozky.html" %}
+  <a class="spat" href="{{ url_for('evidencia.archiv_zo', slug=zo.slug) }}">&larr; Archív odídených</a>
+  <section class="panel karta-clena">
+    <h2 class="karta-clena__meno">
+      <span class="karta-clena__text">{{ karta.meno }}</span>
+      <span class="karta-clena__cislo">{{ karta.cislo }}</span>
+      <span class="karta-clena__clenom"><small class="nadpis-cislo__popis">V archíve od</small> {{ z.archivovane }}</span>
+    </h2>
+    <div class="mu-rozlozenie">
+      <div class="mu-foto">
+        {% if karta.foto %}<div class="foto-clena foto-clena--pozadie" role="img" aria-label="Fotka člena" style="background-image: url('{{ url_for('evidencia.archiv_foto', slug=zo.slug, zaznam_id=z.id) }}')"></div>
+        {% else %}<div class="foto-clena foto-clena--pozadie karta-clena__bez-foto">bez fotky</div>{% endif %}
+      </div>
+      <div class="mu-data">
+        <div class="moje-udaje">
+          {% for nazov, hodnota in karta.polia %}<div class="mu-pole"><span class="mu-pole__nazov">{{ nazov|stlpec }}:</span> <strong>{{ hodnota }}</strong></div>{% endfor %}
+          <div class="mu-pole"><span class="mu-pole__nazov">Dôvod:</span> <strong>{{ z.dovod }}</strong></div>
+        </div>
+        {% if moze_menit %}
+          <form method="post" action="{{ url_for('evidencia.archiv_obnovit', slug=zo.slug, zaznam_id=z.id) }}"
+                onsubmit="return confirm('Bol tento člen vyradený omylom? Vráti sa medzi členov a z archívu sa odstráni.');">
+            <button type="submit" class="odkaz-tlacidlo">Vrátiť (vyradený omylom)</button></form>
+        {% endif %}
+      </div>
+    </div>
+  </section>
+{% endblock %}
