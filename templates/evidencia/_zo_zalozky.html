@@ -1,10 +1,10 @@
 {# Hlavička ZO so záložkami – rovnaká na stránke ZO aj na stránkach Benefity, Dotazníky, Prezenčná listina a Voľby.
    Parametre: slug_zo, aktivna ('zoznam', 'struktura', 'benefity', 'dotazniky', 'prezencna', 'volby',
-   'fotky', 'vyrocia', 'odmeny', alebo podzáložky Zoznamu členov 'archiv', 'kvartal'). #}
+   'vyrocia', 'odmeny', alebo podzáložky Zoznamu členov 'archiv', 'kvartal', 'fotky'). #}
 {% set h = zo_hlavicka(slug_zo) %}
 {% if h %}
 {% set na_zo = aktivna in ('zoznam', 'struktura') %}
-{% set podzalozka = aktivna in ('archiv', 'kvartal') %}
+{% set podzalozka = aktivna in ('archiv', 'kvartal', 'fotky') %}
 {% set zo_url = url_for('evidencia.zo', slug=slug_zo) %}
 {% macro tlacidlo(kluc, nazov, adresa) %}<a class="tlacidlo tlacidlo--sekundarne" href="{{ adresa }}"{% if kluc == aktivna %} aria-current="true"{% endif %}>{{ nazov }}</a>{% endmacro %}
 {% macro odkaz(kluc, nazov, adresa) %}<a{% if na_zo %} class="len-so-zoznamom zo-skryte"{% endif %} href="{{ adresa }}"{% if kluc == aktivna %} aria-current="true"{% endif %}>{{ nazov }}</a>{% endmacro %}
@@ -24,13 +24,13 @@
         {% if h.menit or h.vedenie %}{{ odkaz('kvartal', 'Evidencia pohybu', url_for('evidencia.kvartal_zo', slug=slug_zo)) }}{% endif %}
         {% if na_zo and zmeny %}<a class="len-so-zoznamom zo-skryte" data-cast="zmeny" href="#!zmeny" onclick="return prepniCast('zmeny');">Zmeny údajov od členov ({{ zmeny|length }})</a>
         {% elif h.zmeny %}<a href="{{ zo_url }}#!zmeny">Zmeny údajov od členov ({{ h.zmeny }})</a>{% endif %}
+        {% if h.menit %}{{ odkaz('fotky', 'Nahrať fotky hromadne', url_for('evidencia.fotky_zo', slug=slug_zo)) }}{% endif %}
       </div>
       {{ zalozka('struktura', 'Organizačná štruktúra', '#struktura' if na_zo else zo_url + '#!struktura') }}
       {{ zalozka('benefity', 'Benefity', url_for('hodinky.benefity', slug=slug_zo)) }}
       {% if h.menit %}{{ zalozka('dotazniky', 'Dotazníky', url_for('anketa.dotazniky_zo', slug=slug_zo)) }}{% endif %}
       {{ zalozka('prezencna', 'Prezenčná listina', url_for('evidencia.prezencna_listina', slug=slug_zo)) }}
       {{ zalozka('volby', 'Voľby', url_for('evidencia.volby', slug=slug_zo)) }}
-      {% if h.menit %}{{ tlacidlo('fotky', 'Nahrať fotky hromadne', url_for('evidencia.fotky_zo', slug=slug_zo)) }}{% endif %}
       <a class="tlacidlo tlacidlo--sekundarne" href="{{ url_for('evidencia.export_xlsx', slug=slug_zo, hladat=(hladat or None) if na_zo else None, zoradit=zoradit if na_zo else None) }}">Stiahnuť Excel (.xlsx)</a>
       {{ tlacidlo('vyrocia', 'Výročia členstva', url_for('evidencia.vyrocia_zo', slug=slug_zo)) }}
       {% if h.menit %}{{ tlacidlo('odmeny', 'Odmeny podľa členstva', url_for('evidencia.odmeny_zo', slug=slug_zo)) }}{% endif %}
