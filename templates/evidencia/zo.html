@@ -8,6 +8,7 @@
     <div class="akcie akcie--zalomit">
       <a class="tlacidlo" href="#zoznam" onclick="return prepniCast('zoznam');">Zoznam členov</a>
       <a class="tlacidlo" href="#struktura" onclick="return prepniCast('struktura');">Organizačná štruktúra</a>
+      <a class="tlacidlo" href="{{ url_for('hodinky.benefity', slug=zo.slug) }}">Benefity</a>
       {% if moze_menit %}<a class="tlacidlo tlacidlo--sekundarne" href="{{ url_for('evidencia.fotky_zo', slug=zo.slug) }}">Nahrať fotky hromadne</a>{% endif %}
       <a class="tlacidlo tlacidlo--sekundarne" href="{{ url_for('evidencia.export_xlsx', slug=zo.slug, hladat=hladat or None, zoradit=zoradit) }}">Stiahnuť Excel (.xlsx)</a>
       <a class="tlacidlo tlacidlo--sekundarne" href="{{ url_for('evidencia.vyrocia_zo', slug=zo.slug) }}">Výročia členstva</a>
@@ -18,7 +19,6 @@
       {% if moze_menit %}<a href="{{ url_for('anketa.dotazniky_zo', slug=zo.slug) }}">Dotazníky</a>{% endif %}
       <a href="{{ url_for('evidencia.prezencna_listina', slug=zo.slug) }}">Prezenčná listina</a>
       <a href="{{ url_for('evidencia.volby', slug=zo.slug) }}">Voľby</a>
-      <a href="{{ url_for('hodinky.benefity', slug=zo.slug) }}">Benefity</a>
       {% if moze_menit or prihlaseny_clen.rola == 'vedenie' %}<a class="len-so-zoznamom" hidden href="{{ url_for('evidencia.kvartal_zo', slug=zo.slug) }}">Prijatí a odídení</a>{% endif %}
       {% if zmeny %}<a class="len-so-zoznamom" hidden href="#zmeny" onclick="var z = document.getElementById('zmeny'); z.hidden = !z.hidden; if (!z.hidden) z.scrollIntoView({behavior: 'smooth'}); return false;">Zmeny údajov od členov ({{ zmeny|length }})</a>{% endif %}
     </div>
