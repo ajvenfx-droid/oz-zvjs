@@ -239,10 +239,9 @@
       var c = document.getElementById(id);
       // je otvorená karta člena (vybraný/vyhľadaný člen) → kartu a hľadanie zrušíme a ukážeme len vybranú časť
       if (document.querySelector('.karta-clena') || (c.hidden && c.tagName === 'DETAILS')) {
-        location.href = {{ url_for('evidencia.zo', slug=zo.slug)|tojson }} + '#' + id; return false;
+        location.href = {{ url_for('evidencia.zo', slug=zo.slug)|tojson }} + '#!' + id; return false;  // '#!' → prehliadač stránku neposunie
       }
-      ukazCast(id);
-      c.scrollIntoView({behavior: 'smooth'});
+      ukazCast(id);  // stránka sa neposúva, záložky ostanú na očiach
       return false;
     }
     // nadpis Zoznamu členov zoznam nezbalí, len ho otvorí (ako záložka)
@@ -254,9 +253,13 @@
       function ukaz() { document.querySelectorAll('.len-so-zoznamom').forEach(function (a) { a.hidden = !zoznam.open; }); }
       zoznam.addEventListener('toggle', ukaz); ukaz();
     })();
-    if (location.hash === '#zoznam' || location.hash === '#struktura') {
-      var c = document.getElementById(location.hash.slice(1));
-      ukazCast(location.hash.slice(1)); c.scrollIntoView();
+    if (location.hash === '#!zoznam' || location.hash === '#!struktura') {
+      ukazCast(location.hash.slice(2));
+    } else if (location.hash === '#zoznam' || location.hash === '#struktura') {
+      ukazCast(location.hash.slice(1));
+      // prehliadač by stránku posunul na kotvu; necháme ju hore, aby boli záložky viditeľné
+      var hore = function () { window.scrollTo(0, 0); };
+      hore(); window.addEventListener('load', hore);
     }
     // pri otvorení člena si zapamätáme hľadanie, zoradenie a pozíciu; po návrate zo stránky člena sa obnovia
     (function () {
