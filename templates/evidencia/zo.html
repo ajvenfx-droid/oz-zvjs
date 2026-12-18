@@ -19,6 +19,8 @@
       <a href="{{ url_for('evidencia.prezencna_listina', slug=zo.slug) }}">Prezenčná listina</a>
       <a href="{{ url_for('evidencia.volby', slug=zo.slug) }}">Voľby</a>
       <a href="{{ url_for('hodinky.benefity', slug=zo.slug) }}">Benefity</a>
+      {% if moze_menit or prihlaseny_clen.rola == 'vedenie' %}<a class="len-so-zoznamom" hidden href="{{ url_for('evidencia.kvartal_zo', slug=zo.slug) }}">Prijatí a odídení</a>{% endif %}
+      {% if zmeny %}<a class="len-so-zoznamom" hidden href="#zmeny" onclick="var z = document.getElementById('zmeny'); z.hidden = !z.hidden; if (!z.hidden) z.scrollIntoView({behavior: 'smooth'}); return false;">Zmeny údajov od členov ({{ zmeny|length }})</a>{% endif %}
     </div>
   </div>
   {% if karta %}
@@ -175,8 +177,6 @@
         <select name="zoradit" onchange="this.form.submit()">
           {% for k, n in zoradenia.items() %}<option value="{{ k }}" {% if zoradit == k %}selected{% endif %}>{{ n }}</option>{% endfor %}
         </select></label>
-      {% if moze_menit or prihlaseny_clen.rola == 'vedenie' %}<a class="tlacidlo tlacidlo--sekundarne" href="{{ url_for('evidencia.kvartal_zo', slug=zo.slug) }}">Prijatí a odídení</a>{% endif %}
-      {% if zmeny %}<a class="tlacidlo tlacidlo--sekundarne" href="#zmeny" onclick="var z = document.getElementById('zmeny'); z.hidden = !z.hidden; return false;">Zmeny údajov od členov ({{ zmeny|length }})</a>{% endif %}
       <a href="{{ url_for('evidencia.archiv_zo', slug=zo.slug) }}">Zobraziť archív odídených</a>
     </form>
   {% if zmeny %}
@@ -230,6 +230,12 @@
       if (jeOtvorena(c)) c.scrollIntoView({behavior: 'smooth'});
       return false;
     }
+    // odkazy Prijatí a odídení / Zmeny údajov od členov sú viditeľné len pri otvorenom Zozname členov
+    (function () {
+      var zoznam = document.getElementById('zoznam');
+      function ukaz() { document.querySelectorAll('.len-so-zoznamom').forEach(function (a) { a.hidden = !zoznam.open; }); }
+      zoznam.addEventListener('toggle', ukaz); ukaz();
+    })();
     if (location.hash === '#zoznam' || location.hash === '#struktura') {
       var c = document.getElementById(location.hash.slice(1));
       nastavOtvorenu(c, true); c.scrollIntoView();
