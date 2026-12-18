@@ -1,36 +1,53 @@
 {% extends "base.html" %}
 {% block title %}Člen ZO {{ zo.mesto }} – {{ nazov_zvazu }}{% endblock %}
+{% block obsah_trieda %} obsah--siroke{% endblock %}
 {% block content %}
   <a class="spat" href="{{ url_for('evidencia.zo', slug=zo.slug) }}">&larr; Členovia ZO {{ zo.mesto }}</a>
-  <h1 class="nadpis">{% if clen_id %}Upraviť člena{% else %}Nový člen{% endif %}</h1>
-  {% include "evidencia/_clenstvo.html" %}
+  {% set u = clen.udaje %}
+  {% set meno = [u.get('Titul', ''), u.get('Meno poisteného', ''), u.get('Priezvisko / Názov poisteného', ''), u.get('Titul za menom', '')]|select|join(' ') %}
   {% if clen_id %}
-    <section class="panel">
-      <h2>Fotka</h2>
-      {% if foto %}
-        <img class="foto-clena" src="{{ url_for('evidencia.foto', slug=zo.slug, clen_id=clen_id, v=foto.verzia) }}" alt="Fotka člena">
-      {% else %}
-        <p class="info">Člen zatiaľ nemá nahratú fotku.</p>
-      {% endif %}
-      {% if moze_menit %}
-        <form method="post" action="{{ url_for('evidencia.foto', slug=zo.slug, clen_id=clen_id) }}" enctype="multipart/form-data" class="nahratie">
-          <input type="file" name="foto" accept="image/*" required>
-          <button type="submit" class="tlacidlo">{% if foto %}Nahrať novú fotku{% else %}Nahrať fotku{% endif %}</button>
-        </form>
-        {% if foto %}
-          <form method="post" action="{{ url_for('evidencia.foto', slug=zo.slug, clen_id=clen_id) }}"
-                onsubmit="return confirm('Odstrániť fotku?');">
-            <input type="hidden" name="akcia" value="zmazat">
-            <p><button type="submit" class="odkaz-tlacidlo">Odstrániť fotku</button></p>
-          </form>
-        {% endif %}
-      {% endif %}
-    </section>
+  <h1 class="nadpis">{{ meno or 'Upraviť člena' }}{% if u.get('Identifikačné číslo') %}<span class="nadpis-cislo">{{ u.get('Identifikačné číslo') }} <small class="nadpis-cislo__popis">(identifikačné číslo)</small></span>{% endif %}{% if dlzka %}<span class="nadpis-clenom"><small class="nadpis-cislo__popis">Členom:</small> {{ dlzka }}</span>{% endif %}</h1>
+  {% else %}
+  <h1 class="nadpis">Nový člen</h1>
   {% endif %}
-  <form method="post" class="formular formular--clen">
+  <section class="panel">
+    {% if clen_id and obdobia|length > 1 %}
+      <details class="uc-obdobia">
+        <summary>Obdobia členstva ({{ obdobia|length }})</summary>
+        <ul>
+          {% for od, do, popis in obdobia %}
+            <li>{{ od.strftime('%d.%m.%Y') }} – {{ do.strftime('%d.%m.%Y') }} ({{ popis }})</li>
+          {% endfor %}
+        </ul>
+        <p class="info">Započítané sú aj predchádzajúce obdobia z archívu (podľa mena, priezviska a dátumu narodenia).</p>
+      </details>
+    {% endif %}
+    <div class="mu-rozlozenie">
+    {% if clen_id %}
+      {% if foto %}
+        <form method="post" action="{{ url_for('evidencia.foto', slug=zo.slug, clen_id=clen_id) }}" enctype="multipart/form-data" class="mu-foto">
+          <div class="foto-clena foto-clena--pozadie" role="img" aria-label="Fotka člena" style="background-image: url('{{ url_for('evidencia.foto', slug=zo.slug, clen_id=clen_id, v=foto.verzia) }}')"></div>
+          {% if moze_menit %}
+          <label class="foto-zmenit" title="Zmeniť fotku" aria-label="Zmeniť fotku">&#9998;
+            <input type="file" name="foto" accept="image/*" hidden onchange="this.form.submit()"></label>
+          <button type="submit" class="foto-zmazat" name="akcia" value="zmazat" formnovalidate title="Odstrániť fotku" aria-label="Odstrániť fotku"
+            onclick="return confirm('Odstrániť fotku?');">&#128465;</button>
+          {% endif %}
+        </form>
+      {% elif moze_menit %}
+        <form method="post" action="{{ url_for('evidencia.foto', slug=zo.slug, clen_id=clen_id) }}" enctype="multipart/form-data" class="mu-foto">
+          <label class="foto-clena foto-clena--pozadie foto-clena--prazdna" title="Nahrať fotku">
+            <span>Bez fotky<br><strong>Nahrať fotku</strong></span>
+            <input type="file" name="foto" accept="image/*" hidden onchange="this.form.submit()"></label>
+        </form>
+      {% endif %}
+    {% endif %}
+    <div class="mu-data">
+  <form method="post" class="formular">
+    <div class="moje-udaje">
     {% for i, s in polia %}
-      <label class="pole{% if i in povinne %} pole--povinne{% endif %}">
-        <span class="pole__nazov">{{ s|stlpec }}{% if i in povinne %} <span class="povinne-hviezda" title="povinný údaj">*</span>{% endif %}</span>
+      <label class="mu-pole{% if i in povinne %} mu-pole--povinne{% endif %}">
+        <span class="mu-pole__nazov">{{ s|stlpec }}{% if i in povinne %} <span class="povinne-hviezda" title="povinný údaj">*</span>{% endif %}:</span>
         {% if s in tituly %}
         <input type="text" name="st_{{ i }}" value="{{ clen.udaje.get(s, '') }}" data-list="tituly-{{ i }}" autocomplete="off" class="titul-vstup"
                oninput="if (this.value) this.setAttribute('list', this.dataset.list); else this.removeAttribute('list');">
@@ -40,9 +57,13 @@
         {% endif %}
       </label>
     {% endfor %}
-    <div class="formular--clen__akcie"><button type="submit" class="tlacidlo">Uložiť</button>
+    </div>
+    <div class="formular--clen__akcie"><button type="submit" class="tlacidlo">Uložiť zmeny</button>
       <span class="info">Polia označené <span class="povinne-hviezda">*</span> sú povinné.</span></div>
   </form>
+    </div>
+    </div>
+  </section>
   <script>
     // telefón: +421 948 607 628 (po trojiciach); 0948… sa prepíše na +421 948…
     function formatujTelefon(el) {
