@@ -26,13 +26,13 @@
         {% if na_zo and zmeny %}<a class="len-so-zoznamom zo-skryte" data-cast="zmeny" href="#!zmeny" onclick="return prepniCast('zmeny');">Zmeny údajov od členov ({{ zmeny|length }})</a>
         {% elif h.zmeny %}<a href="{{ zo_url }}#!zmeny">Zmeny údajov od členov ({{ h.zmeny }})</a>{% endif %}
         {% if h.menit %}{{ odkaz('fotky', 'Nahrať fotky hromadne', url_for('evidencia.fotky_zo', slug=slug_zo)) }}{% endif %}
+        {{ odkaz('excel', 'Stiahnuť Excel (.xlsx)', url_for('evidencia.export_xlsx', slug=slug_zo, hladat=(hladat or None) if na_zo else None, zoradit=zoradit if na_zo else None)) }}
       </div>
       {{ zalozka('struktura', 'Organizačná štruktúra', '#struktura' if na_zo else zo_url + '#!struktura') }}
       {{ zalozka('benefity', 'Benefity', url_for('hodinky.benefity', slug=slug_zo)) }}
       {% if h.menit %}{{ zalozka('dotazniky', 'Dotazníky', url_for('anketa.dotazniky_zo', slug=slug_zo)) }}{% endif %}
       {{ zalozka('prezencna', 'Prezenčná listina', url_for('evidencia.prezencna_listina', slug=slug_zo)) }}
       {{ zalozka('volby', 'Voľby', url_for('evidencia.volby', slug=slug_zo)) }}
-      <a class="tlacidlo tlacidlo--sekundarne" href="{{ url_for('evidencia.export_xlsx', slug=slug_zo, hladat=(hladat or None) if na_zo else None, zoradit=zoradit if na_zo else None) }}">Stiahnuť Excel (.xlsx)</a>
       {{ tlacidlo('vyrocia', 'Výročia členstva', url_for('evidencia.vyrocia_zo', slug=slug_zo)) }}
       {% if h.menit %}{{ tlacidlo('odmeny', 'Odmeny podľa členstva', url_for('evidencia.odmeny_zo', slug=slug_zo)) }}{% endif %}
     </div>
@@ -43,7 +43,7 @@
       // výška prilepenej hornej lišty → ľavé menu sa prilepí tesne pod ňu
       function hore() { var h = document.querySelector('.hlavicka'); document.documentElement.style.setProperty('--zo-hore', (h ? h.offsetHeight : 0) + 'px'); }
       hore(); window.addEventListener('resize', hore); window.addEventListener('load', hore);
-      document.querySelectorAll('.zo-bok a[href]').forEach(function (a) {
+      document.querySelectorAll('.zo-bok a[href]:not([href*="export.xlsx"])').forEach(function (a) {
         a.addEventListener('click', function () { try { sessionStorage.setItem(kluc, String(window.scrollY)); sessionStorage.setItem('zoBokS', String(bok.scrollTop)); } catch (e) {} });
       });
       var y = null;
