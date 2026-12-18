@@ -821,3 +821,6 @@ input[type="password"]::-ms-reveal { display: none; }
   .lista-zobrazenie select { max-width: 100%; }
   .lista-uctu .lista-zobrazenie { flex-basis: 100%; display: flex; justify-content: center; }
 }
+/* v zozname členov sa člen otvára kliknutím na číslo, meno alebo priezvisko */
+.tabulka--evidencia td a { color: inherit; text-decoration: none; }
+.tabulka--evidencia td a:hover { color: var(--zlata-tmava); text-decoration: underline; }

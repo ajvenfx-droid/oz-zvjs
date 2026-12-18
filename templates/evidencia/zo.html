@@ -182,14 +182,15 @@
       <a href="{{ url_for('evidencia.archiv_zo', slug=zo.slug) }}">Zobraziť archív odídených</a>
     </form>
   {% if clenovia %}
+    {% set odkazove_stlpce = ['Identifikačné číslo', 'Meno poisteného', 'Priezvisko / Názov poisteného'] %}
     <div class="tabulka-obal">
       <table class="tabulka tabulka--evidencia">
         <thead><tr><th>#</th>{% for s in stlpce %}<th>{{ s|stlpec }}</th>{% if s == vstup_stlpec %}<th>Dĺžka členstva</th>{% endif %}{% endfor %}</tr></thead>
         <tbody>
           {% for c in clenovia %}
             <tr>
-              <td>{% if moze_menit %}<a href="{{ url_for('evidencia.uprav_clena', slug=zo.slug, clen_id=c.id) }}" title="Upraviť">{{ loop.index }}.</a>{% else %}{{ loop.index }}.{% endif %}</td>
-              {% for s in stlpce %}<td>{{ c.udaje.get(s, '') }}</td>{% if s == vstup_stlpec %}<td class="nezalomit">{{ dlzky.get(c.id, '') }}</td>{% endif %}{% endfor %}
+              <td>{{ loop.index }}.</td>
+              {% for s in stlpce %}<td>{% if moze_menit and s in odkazove_stlpce and c.udaje.get(s) %}<a href="{{ url_for('evidencia.uprav_clena', slug=zo.slug, clen_id=c.id) }}" title="Otvoriť člena">{{ c.udaje.get(s) }}</a>{% else %}{{ c.udaje.get(s, '') }}{% endif %}</td>{% if s == vstup_stlpec %}<td class="nezalomit">{{ dlzky.get(c.id, '') }}</td>{% endif %}{% endfor %}
             </tr>
           {% endfor %}
         </tbody>
