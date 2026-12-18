@@ -6,7 +6,8 @@
   <p class="info">{{ zo.nazov }}{% if not moze_menit %} · len prezeranie{% endif %}</p>
   <div class="riadok-nadpis">
     <div class="akcie akcie--zalomit">
-      <a class="tlacidlo" href="#zoznam" onclick="var z = document.getElementById('zoznam'); z.open = !z.open; if (z.open) z.scrollIntoView({behavior: 'smooth'}); return false;">Zoznam členov</a>
+      <a class="tlacidlo" href="#zoznam" onclick="return prepniCast('zoznam');">Zoznam členov</a>
+      <a class="tlacidlo" href="#struktura" onclick="return prepniCast('struktura');">Organizačná štruktúra</a>
       {% if moze_menit %}<a class="tlacidlo tlacidlo--sekundarne" href="{{ url_for('evidencia.fotky_zo', slug=zo.slug) }}">Nahrať fotky hromadne</a>{% endif %}
       <a class="tlacidlo tlacidlo--sekundarne" href="{{ url_for('evidencia.export_xlsx', slug=zo.slug, hladat=hladat or None, zoradit=zoradit) }}">Stiahnuť Excel (.xlsx)</a>
       <a class="tlacidlo tlacidlo--sekundarne" href="{{ url_for('evidencia.vyrocia_zo', slug=zo.slug) }}">Výročia členstva</a>
@@ -86,8 +87,8 @@
     </select>
   {% endmacro %}
   {% set predseda_zo = 'podpredseda' in nastavuje %}
-  <section class="panel" id="struktura">
-    <h2>ORGANIZAČNÁ ŠTRUKTÚRA</h2>
+  <details class="panel zoznam-clenov" id="struktura">
+    <summary><strong>Organizačná štruktúra</strong></summary>
 
     <h3>Výbor ZO</h3>
     <p>Predseda: <strong>{{ vedenie.predseda.meno if vedenie.predseda else '–' }}</strong>
@@ -148,7 +149,7 @@
       <p class="info">{% if predseda_zo %}Podpredsedu, výbor ZO a revíznu komisiu vyberá predseda ZO.{% else %}Predsedu vyberá správca, ostatných vyberie predseda ZO.{% endif %}
         Predseda a podpredseda majú prístup na zmeny členov tejto ZO a dostávajú upozornenia, keď si člen zmení údaje.</p>
     {% endif %}
-  </section>
+  </details>
   {% if zmeny %}
     <details class="panel">
       <summary><strong>Zmeny údajov od členov</strong> ({{ zmeny|length }}, posledná {{ zmeny[0].cas }})</summary>
@@ -204,5 +205,15 @@
     </form>
   {% endif %}
   </details>
-  <script>if (location.hash === '#zoznam') document.getElementById('zoznam').open = true;</script>
+  <script>
+    // tlačidlá Zoznam členov / Organizačná štruktúra: otvorí sa vybraná časť, druhá sa zavrie
+    function prepniCast(id) {
+      var c = document.getElementById(id);
+      c.open = !c.open;
+      ['zoznam', 'struktura'].forEach(function (i) { if (i !== id && c.open) document.getElementById(i).open = false; });
+      if (c.open) c.scrollIntoView({behavior: 'smooth'});
+      return false;
+    }
+    if (location.hash === '#zoznam' || location.hash === '#struktura') document.getElementById(location.hash.slice(1)).open = true;
+  </script>
 {% endblock %}
