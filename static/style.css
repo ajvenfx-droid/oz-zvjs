@@ -860,3 +860,5 @@ input[type="number"] { font: inherit; padding: 8px 10px; border: 1px solid #c9c2
   height: 46px; box-sizing: border-box; margin: 0; display: inline-flex; align-items: center; }
 .prezencna-nastavenie input[type="number"] { width: 120px; }
 .prezencna-nastavenie .pole { align-content: end; }
+/* Záložky ZO – zoznam má nadpis ako ostatné záložky namiesto rozbaľovacieho riadku */
+.zo-zoznam > summary { display: none; }

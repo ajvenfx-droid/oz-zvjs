@@ -17,7 +17,7 @@
   {% set slug_zo, aktivna = zo.slug, 'volby' %}{% include "evidencia/_zo_zalozky.html" %}
   <div class="netlacit">
     {% if not zo_hlavicka(zo.slug) %}<a class="spat" href="{{ url_for('ucet.moje_konto') }}">&larr; Moje konto</a>{% endif %}
-    <h1 class="nadpis">Voľby – ZO {{ zo.mesto }}</h1>
+    <h1 class="nadpis">Voľby{% if not zo_hlavicka(zo.slug) %} – ZO {{ zo.mesto }}{% endif %}</h1>
   </div>
   <details class="panel volby-okno"{% if uz_zadane %} open{% endif %}>
     <summary><strong>Hlasovací lístok</strong></summary>

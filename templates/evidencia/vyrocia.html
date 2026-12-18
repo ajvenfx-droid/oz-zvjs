@@ -3,7 +3,8 @@
 {% block content %}
   {% if zo %}{% set slug_zo, aktivna = zo.slug, 'vyrocia' %}{% include "evidencia/_zo_zalozky.html" %}{% endif %}
   <div class="netlacit">
-    {% if not zo %}<a class="spat" href="{{ url_for('evidencia.prehlad') }}">&larr; Evidencia členov</a>{% endif %}
+    {% if zo %}<h1 class="nadpis">Výročia</h1>
+    {% else %}<a class="spat" href="{{ url_for('evidencia.prehlad') }}">&larr; Evidencia členov</a>{% endif %}
     <form method="get" class="formular prezencna-nastavenie">
       <label class="pole"><span class="pole__nazov">Rok</span>
         <input type="number" name="rok" value="{{ rok }}" min="2000" max="2100" onchange="this.form.submit()"></label>

@@ -2,7 +2,7 @@
 {% block title %}Benefity ZO {{ zo.mesto }} – {{ nazov_zvazu }}{% endblock %}
 {% block content %}
   {% set slug_zo, aktivna = slug, 'benefity' %}{% include "evidencia/_zo_zalozky.html" %}
-  <h1 class="nadpis">Benefity ZO {{ zo.mesto }}</h1>
+  <h1 class="nadpis">Benefity</h1>
   {% if benefity %}
     <div class="benefity">
       {% for b in benefity %}

@@ -3,7 +3,7 @@
 {% block content %}
   {% if zo %}{% set slug_zo, aktivna = zo.slug, 'fotky' %}{% include "evidencia/_zo_zalozky.html" %}
   {% else %}<a class="spat" href="{{ url_for('evidencia.prehlad') }}">&larr; Evidencia členov</a>{% endif %}
-  <h1 class="nadpis">Hromadné nahratie fotiek{% if zo %} – ZO {{ zo.mesto }}{% endif %}</h1>
+  <h1 class="nadpis">{% if zo %}Fotky{% else %}Hromadné nahratie fotiek{% endif %}</h1>
   <section class="panel">
     <p>Fotky sa priradia členom {% if zo %}tejto ZO{% else %}všetkých ZO{% endif %} podľa <strong>identifikačného čísla v názve súboru</strong>,
       napr. <code>100154.jpg</code> alebo <code>100154 Novák.jpg</code>.</p>

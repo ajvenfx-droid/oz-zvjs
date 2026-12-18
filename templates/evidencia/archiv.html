@@ -3,7 +3,7 @@
 {% block content %}
   {% if zo %}
     {% set slug_zo, aktivna = zo.slug, 'archiv' %}{% include "evidencia/_zo_zalozky.html" %}
-    <h1 class="nadpis">Archív odídených – ZO {{ zo.mesto }}</h1>
+    <h1 class="nadpis">Archív</h1>
   {% else %}
     <a class="spat" href="{{ url_for('evidencia.prehlad') }}">&larr; Evidencia členov</a>
     <h1 class="nadpis">Archív odídených členov – celé Slovensko</h1>
