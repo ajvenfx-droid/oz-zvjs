@@ -236,7 +236,12 @@
     function ukazOdkazy(ano) {
       document.querySelectorAll('.len-so-zoznamom').forEach(function (a) { a.classList.toggle('zo-skryte', !ano); a.tabIndex = ano ? 0 : -1; });
     }
-    ukazOdkazy(document.getElementById('zoznam').open);
+    // aj pri karte člena (vybraný cez hľadanie) patrí stránka pod Zoznam členov → podzáložky ostanú viditeľné
+    if (document.getElementById('zoznam').open) ukazOdkazy(true);
+    else if (document.querySelector('.karta-clena')) {
+      ukazOdkazy(true);
+      var zz = document.querySelector('.zo-zalozka[data-cast=zoznam]'); if (zz) zz.setAttribute('aria-current', 'true');
+    } else ukazOdkazy(false);
     if (location.hash === '#!zoznam' || location.hash === '#!struktura' || location.hash === '#!zmeny') {
       var cast = location.hash.slice(2);
       ukazCast(document.getElementById(cast) ? cast : 'zoznam');
