@@ -824,3 +824,9 @@ input[type="password"]::-ms-reveal { display: none; }
 /* v zozname členov sa člen otvára kliknutím na číslo, meno alebo priezvisko */
 .tabulka--evidencia td a { color: inherit; text-decoration: none; }
 .tabulka--evidencia td a:hover { color: var(--zlata-tmava); text-decoration: underline; }
+/* úprava člena v štýle Moje konto */
+.mu-pole--povinne input { background: #fbf5e2; border-color: #d9c690; }
+.foto-clena--prazdna { display: flex; align-items: center; justify-content: center; text-align: center; color: #7a5c00; cursor: pointer; border-style: dashed; margin-bottom: 0; }
+.foto-clena--prazdna:hover { background-color: #efe7d2; }
+.uc-obdobia { margin-bottom: 12px; }
+.uc-obdobia summary { cursor: pointer; color: var(--zlata-tmava, #6b5a00); }
