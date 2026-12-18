@@ -17,7 +17,7 @@
       <div class="mu-data">
         <div class="moje-udaje">
           {% for nazov, hodnota in karta.polia %}<div class="mu-pole"><span class="mu-pole__nazov">{{ nazov|stlpec }}:</span> <strong>{{ hodnota }}</strong></div>{% endfor %}
-          <div class="mu-pole"><span class="mu-pole__nazov">V archíve od:</span> <strong>{{ z.archivovane }}</strong></div>
+          <div class="mu-pole"><span class="mu-pole__nazov">Členstvo skončilo:</span> <strong>{{ z.udaje.get('Dátum výstupu z poistenia') or z.archivovane }}</strong></div>
           <div class="mu-pole"><span class="mu-pole__nazov">Dôvod:</span> <strong>{{ z.dovod }}</strong></div>
         </div>
         {% if moze_menit %}

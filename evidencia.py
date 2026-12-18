@@ -1319,8 +1319,9 @@ def zmazat(slug):
 
 # --- archív odídených členov -------------------------------------------------
 
+# dátum výstupu z poistenia je v stĺpci „Členstvo skončilo“ (ak chýba, deň presunu do archívu)
 ARCHIV_STLPCE = ["Identifikačné číslo", "Titul", "Meno poisteného", "Priezvisko / Názov poisteného",
-                 "Dátum narodenia", "Dátum vstupu do poistenia", "Dátum výstupu z poistenia"]
+                 "Dátum narodenia", "Dátum vstupu do poistenia"]
 
 
 def _archiv(slug=None):
@@ -1372,7 +1373,7 @@ def archiv_clen(slug, zaznam_id):
              "cislo": u.get("Identifikačné číslo", ""),
              "foto": bool(nacitaj_foto(get_db(), z["kluc"]) or nacitaj_foto(get_db(), kluc_clena(u))),
              "polia": [(k, v) for k, v in u.items()
-                       if v and k not in (PREDCHADZAJUCE, "Identifikačné číslo") and k.lower() != "číslo"]}
+                       if v and k not in (PREDCHADZAJUCE, "Identifikačné číslo", "Dátum výstupu z poistenia") and k.lower() != "číslo"]}
     # dĺžka členstva, akú mal (od vstupu po výstup, aj s jeho predošlými obdobiami z archívu)
     od = _den(vstup_do_odborov(u))
     if od:
