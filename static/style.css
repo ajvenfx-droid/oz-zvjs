@@ -882,7 +882,8 @@ input[type="number"] { font: inherit; padding: 8px 10px; border: 1px solid #c9c2
 .tlacidlo--zmazat-plne { background: #a12a1f; border-color: #a12a1f; color: #fff; }
 .tlacidlo--zmazat-plne:hover { background: #7d1f17; border-color: #7d1f17; }
 .okno-zmazat form { display: block; margin: 0; }
-.zmazat-clena { margin: 16px 0; }
+.zmazat-clena { margin: 0; }
+.zmazat-clena > button { display: none; }  /* tlačidlo je vedľa „Uložiť zmeny“ */
 .okno-zmazat .pole__nazov { display: block; margin-bottom: 4px; }
 .zo-odkazy__nadpis { font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.05em; color: #8a7d55; padding: 2px 4px 4px; }
 .zo-odkazy:not(:has(a:not(.zo-skryte))) { display: none; }
