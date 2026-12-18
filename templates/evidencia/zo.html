@@ -240,5 +240,19 @@
       var c = document.getElementById(location.hash.slice(1));
       nastavOtvorenu(c, true); c.scrollIntoView();
     }
+    // pri otvorení člena si zapamätáme hľadanie, zoradenie a pozíciu; po návrate zo stránky člena sa obnovia
+    (function () {
+      var kluc = 'navrat:' + location.pathname, ulozene;
+      document.querySelectorAll('#zoznam a[href*="/clen/"]').forEach(function (a) {
+        a.addEventListener('click', function () {
+          try { sessionStorage.setItem(kluc, JSON.stringify({hladanie: location.search, y: window.scrollY})); } catch (e) {}
+        });
+      });
+      try { ulozene = JSON.parse(sessionStorage.getItem(kluc) || 'null'); } catch (e) {}
+      if (ulozene && location.hash === '#zoznam' && /\/clen\//.test(document.referrer) && (location.search || '?') === (ulozene.hladanie || '?')) {
+        var obnov = function () { window.scrollTo(0, ulozene.y); };
+        obnov(); window.addEventListener('load', obnov);
+      }
+    })();
   </script>
 {% endblock %}
