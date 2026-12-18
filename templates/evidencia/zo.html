@@ -20,7 +20,12 @@
         <div class="moje-udaje">
           {% for nazov, hodnota in karta.polia %}<div class="mu-pole"><span class="mu-pole__nazov">{{ nazov|stlpec }}:</span> <strong>{{ hodnota }}</strong></div>{% endfor %}
         </div>
-        {% if moze_menit %}<a class="tlacidlo" href="{{ url_for('evidencia.uprav_clena', slug=zo.slug, clen_id=karta.id) }}">Upraviť údaje a fotku</a>{% endif %}
+        {% if moze_menit %}
+          <div class="akcie karta-clena__akcie">
+            <a class="tlacidlo" href="{{ url_for('evidencia.uprav_clena', slug=zo.slug, clen_id=karta.id) }}">Upraviť údaje a fotku</a>
+            {% set zmazat_url, zmazat_trieda = url_for('evidencia.uprav_clena', slug=zo.slug, clen_id=karta.id), 'tlacidlo tlacidlo--sekundarne tlacidlo--zmazat' %}{% include "evidencia/_zmazat_clena.html" %}
+          </div>
+        {% endif %}
       </div>
     </div>
     <script>
