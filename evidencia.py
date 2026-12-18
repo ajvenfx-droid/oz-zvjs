@@ -1353,6 +1353,39 @@ def archiv_zo(slug):
     return render_template("evidencia/archiv.html", zo=zo, zaznamy=_archiv(slug), stlpce=ARCHIV_STLPCE)
 
 
+def _zaznam_archivu(slug, zaznam_id):
+    r = get_db().execute("SELECT * FROM evidencia_archiv WHERE id = ? AND zo_slug = ?", (zaznam_id, slug)).fetchone()
+    if r is None:
+        abort(404)
+    return dict(r) | {"udaje": json.loads(r["udaje"])}
+
+
+@bp.route("/<slug>/archiv/<int:zaznam_id>")
+@vyzaduj()
+def archiv_clen(slug, zaznam_id):
+    """Karta odídeného člena z archívu: všetky uložené údaje aj fotka (len na prezeranie)."""
+    zo = _nacitaj_zo(slug)[0]
+    z = _zaznam_archivu(slug, zaznam_id)
+    u = z["udaje"]
+    karta = {"meno": " ".join(x for x in (u.get("Titul", ""), cele_meno(u)) if x)
+             + (", " + u["Titul za menom"] if u.get("Titul za menom") else ""),
+             "cislo": u.get("Identifikačné číslo", ""),
+             "foto": bool(nacitaj_foto(get_db(), z["kluc"]) or nacitaj_foto(get_db(), kluc_clena(u))),
+             "polia": [(k, v) for k, v in u.items()
+                       if v and k not in (PREDCHADZAJUCE, "Identifikačné číslo") and k.lower() != "číslo"]}
+    return render_template("evidencia/archiv_clen.html", zo=zo, z=z, karta=karta)
+
+
+@bp.route("/<slug>/archiv/<int:zaznam_id>/foto")
+@vyzaduj()
+def archiv_foto(slug, zaznam_id):
+    z = _zaznam_archivu(slug, zaznam_id)
+    f = nacitaj_foto(get_db(), z["kluc"]) or nacitaj_foto(get_db(), kluc_clena(z["udaje"]))
+    if f is None:
+        abort(404)
+    return Response(f["data"], mimetype=f["typ"], headers={"Cache-Control": "private, max-age=86400"})
+
+
 @bp.route("/<slug>/archiv/<int:zaznam_id>/obnovit", methods=["POST"])
 @vyzaduj(menit=True)
 def archiv_obnovit(slug, zaznam_id):

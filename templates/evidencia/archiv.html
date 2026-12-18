@@ -20,7 +20,7 @@
           {% for z in zaznamy %}
             <tr>
               {% if not zo %}<td><a href="{{ url_for('evidencia.archiv_zo', slug=z.zo_slug) }}">{{ z.mesto }}</a></td>{% endif %}
-              {% for s in stlpce %}<td>{{ z.udaje.get(s, '') }}</td>{% endfor %}
+              {% for s in stlpce %}<td>{% if zo and z.udaje.get(s) and s in ('Identifikačné číslo', 'Meno poisteného', 'Priezvisko / Názov poisteného') %}<a href="{{ url_for('evidencia.archiv_clen', slug=zo.slug, zaznam_id=z.id) }}" title="Otvoriť kartu člena">{{ z.udaje.get(s) }}</a>{% else %}{{ z.udaje.get(s, '') }}{% endif %}</td>{% endfor %}
               <td>{{ z.archivovane }}</td><td>{{ z.dovod }}</td>
               {% if zo and moze_menit %}
                 <td><form method="post" action="{{ url_for('evidencia.archiv_obnovit', slug=zo.slug, zaznam_id=z.id) }}"
