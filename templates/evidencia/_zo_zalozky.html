@@ -38,12 +38,20 @@
       </div>
     </div>
   <script>
-    // prepnutie záložky (aj na inú stránku) neposunie stránku ani ľavé menu – pozícia sa zachová
+    // prepnutie záložky (aj na inú stránku) neposunie ľavé menu a obsah vpravo sa ukáže od vrchu
     (function () {
       var kluc = 'zoBokY', bok = document.currentScript.closest('.zo-bok');
       // výška prilepenej hornej lišty → ľavé menu sa prilepí tesne pod ňu
       function hore() { var h = document.querySelector('.hlavicka'); document.documentElement.style.setProperty('--zo-hore', (h ? h.offsetHeight : 0) + 'px'); }
       hore(); window.addEventListener('resize', hore); window.addEventListener('load', hore);
+      // poloha stránky, pri ktorej je obsah záložky vpravo od vrchu (nadpis tesne pod lištou) a menu vľavo už prilepené
+      window.zoVrchObsahu = function () {
+        if (!window.matchMedia('(min-width: 1000px)').matches) return null;
+        var hl = document.querySelector('.zo-hlava'), h = document.querySelector('.hlavicka');
+        if (!hl) return null;
+        return Math.max(0, hl.getBoundingClientRect().bottom + window.scrollY + parseFloat(getComputedStyle(hl).marginBottom)
+          - (h ? h.offsetHeight : 0) - 16);
+      };
       document.querySelectorAll('.zo-bok a[href]:not([href*="export.xlsx"])').forEach(function (a) {
         a.addEventListener('click', function () { try { sessionStorage.setItem(kluc, String(window.scrollY)); sessionStorage.setItem('zoBokS', String(bok.scrollTop)); } catch (e) {} });
       });
@@ -52,6 +60,9 @@
       if (y !== null) {
         // krátka stránka by sa nedala odrolovať na pôvodné miesto a menu by poskočilo → doplníme miesto dole
         var obnov = function () {
+          // nová záložka sa ukáže od vrchu: stránku nenecháme odrolovanú nižšie než na začiatok obsahu
+          var v = window.zoVrchObsahu();
+          if (v !== null && parseFloat(y) > v) y = String(v);
           var m = bok.parentElement, chyba = parseFloat(y) + window.innerHeight - document.documentElement.scrollHeight;
           if (chyba > 0 && window.matchMedia('(min-width: 1000px)').matches) m.style.minHeight = (m.offsetHeight + chyba) + 'px';
           window.scrollTo(0, parseFloat(y));

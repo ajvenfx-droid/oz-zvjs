@@ -231,7 +231,9 @@
       if (document.querySelector('.karta-clena') || (c.hidden && c.tagName === 'DETAILS')) {
         location.href = {{ url_for('evidencia.zo', slug=zo.slug)|tojson }} + '#!' + id; return false;  // '#!' → prehliadač stránku neposunie
       }
-      ukazCast(id);  // stránka sa neposúva, záložky ostanú na očiach
+      ukazCast(id);  // ľavé menu ostane na mieste, obsah vpravo sa ukáže od vrchu
+      var v = window.zoVrchObsahu && window.zoVrchObsahu();
+      if (v !== null && v !== undefined && window.scrollY > v) window.scrollTo(0, v);
       return false;
     }
     // nadpis Zoznamu členov zoznam nezbalí, len ho otvorí (ako záložka)
