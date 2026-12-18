@@ -846,7 +846,8 @@ input[type="password"]::-ms-reveal { display: none; }
   .zo-bok .zo-bok__tlacidla .tlacidlo { width: 100%; text-align: left; margin: 0; }
   .zo-bok .zo-odkazy { flex-direction: column; gap: 0; margin-top: 18px; border-top: 1px solid #e5dcc3; padding-top: 8px; }
   .zo-bok .zo-odkazy a { padding: 7px 4px; border-bottom: 1px solid #f0eadb; }
-  .zo-bok .zo-odkazy a[hidden] { display: none; }
+  .zo-bok .zo-odkazy a.zo-skryte { display: block; visibility: hidden; }
+  .zo-bok .zo-odkazy.zo-odkazy--skryte { display: flex; visibility: hidden; }
 }
 .zo-bok .tlacidlo[aria-current]:not(.tlacidlo--sekundarne) { background: #4f3f00; border-color: #4f3f00; color: #fff; }
 .zo-bok .zo-odkazy { width: 100%; }
@@ -862,3 +863,5 @@ input[type="number"] { font: inherit; padding: 8px 10px; border: 1px solid #c9c2
 .prezencna-nastavenie .pole { align-content: end; }
 /* Záložky ZO – zoznam má nadpis ako ostatné záložky namiesto rozbaľovacieho riadku */
 .zo-zoznam > summary { display: none; }
+.zo-odkazy--skryte { display: none; }
+.zo-odkazy a.zo-skryte { display: none; }
