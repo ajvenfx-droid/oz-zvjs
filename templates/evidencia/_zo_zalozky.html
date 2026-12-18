@@ -19,7 +19,7 @@
 <nav class="netlacit zo-bok" aria-label="Záložky ZO">
     <div class="akcie akcie--zalomit zo-bok__tlacidla">
       {{ zalozka('zoznam', 'Zoznam členov', '#zoznam' if na_zo else zo_url + '#!zoznam') }}
-      {# podzáložky sú pod Zoznamom členov vždy (pri iných záložkách tlmené), takže tlačidlá pod nimi nikdy neposkočia #}
+      {# podzáložky sú pod Zoznamom členov len pri Zozname členov a jeho podstránkach #}
       <div class="zo-odkazy{% if not (na_zo or podzalozka) %} zo-odkazy--tlmene{% endif %}">
         {{ odkaz('archiv', 'Archív', url_for('evidencia.archiv_zo', slug=slug_zo)) }}
         {% if h.menit or h.vedenie %}{{ odkaz('kvartal', 'Evidencia pohybu', url_for('evidencia.kvartal_zo', slug=slug_zo)) }}{% endif %}

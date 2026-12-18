@@ -886,6 +886,5 @@ input[type="number"] { font: inherit; padding: 8px 10px; border: 1px solid #c9c2
 .okno-zmazat .pole__nazov { display: block; margin-bottom: 4px; }
 .zo-odkazy__nadpis { font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.05em; color: #8a7d55; padding: 2px 4px 4px; }
 .zo-odkazy:not(:has(a:not(.zo-skryte))) { display: none; }
-/* podzáložky Zoznamu členov pri inej záložke: ostanú na mieste, len tlmené */
-.zo-odkazy--tlmene { opacity: 0.5; }
-.zo-odkazy--tlmene:hover { opacity: 1; }
+/* podzáložky Zoznamu členov sa pri inej záložke skryjú (tlačidlá pod nimi sa posunú hore) */
+.zo-odkazy.zo-odkazy--tlmene { display: none; }
