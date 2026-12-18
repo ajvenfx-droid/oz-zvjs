@@ -3,7 +3,7 @@
 {% block content %}
   {% set slug_zo, aktivna = slug, 'dotazniky' %}{% include "evidencia/_zo_zalozky.html" %}
   <div class="riadok-nadpis">
-    <h1 class="nadpis">Dotazníky ZO {{ mesto }}</h1>
+    <h1 class="nadpis">Dotazníky</h1>
     <a class="tlacidlo" href="{{ url_for('anketa.uprav_anketu', zo=slug) }}">+ Nový dotazník</a>
   </div>
   <p class="info">Nový dotazník je najprv koncept. Členovia ZO {{ mesto }} ho uvidia v Moje konto až po kliknutí na „Zverejniť“.</p>

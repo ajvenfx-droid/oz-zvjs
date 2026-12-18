@@ -6,7 +6,7 @@
   {% if zo %}{% set slug_zo, aktivna = zo.slug, 'odmeny' %}{% include "evidencia/_zo_zalozky.html" %}{% endif %}
   <div class="netlacit">
     {% if not zo %}<a class="spat" href="{{ url_for('evidencia.prehlad') }}">&larr; Evidencia členov</a>{% endif %}
-    <h1 class="nadpis">Odmeny podľa dĺžky členstva{% if zo %} – ZO {{ zo.mesto }}{% endif %}</h1>
+    <h1 class="nadpis">{% if zo %}Odmeny{% else %}Odmeny podľa dĺžky členstva{% endif %}</h1>
     <form method="get" class="formular prezencna-nastavenie" id="odmeny-form">
       <label class="pole"><span class="pole__nazov">Celková suma na rozdelenie v €</span>
         <input type="text" name="suma" value="{{ ('%g'|format(suma)).replace('.', ',') if suma else '' }}" inputmode="decimal" required placeholder="napr. 14 800"></label>
