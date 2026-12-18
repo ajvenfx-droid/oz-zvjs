@@ -149,20 +149,6 @@
         Predseda a podpredseda majú prístup na zmeny členov tejto ZO a dostávajú upozornenia, keď si člen zmení údaje.</p>
     {% endif %}
   </section>
-  {% if zmeny %}
-    <details class="panel">
-      <summary><strong>Zmeny údajov od členov</strong> ({{ zmeny|length }}, posledná {{ zmeny[0].cas }})</summary>
-      <table class="tabulka">
-        <thead><tr><th>Kedy</th><th>Člen</th><th>Zmena</th></tr></thead>
-        <tbody>
-          {% for z in zmeny %}
-            <tr><td>{{ z.cas }}</td><td>{{ z.meno }} ({{ z.cislo }})</td>
-              <td>{% for st, stare, nove in z.zmeny %}{{ st|stlpec }}: {{ stare or '–' }} → <strong>{{ nove or '–' }}</strong><br>{% endfor %}</td></tr>
-          {% endfor %}
-        </tbody>
-      </table>
-    </details>
-  {% endif %}
   <details class="panel zoznam-clenov" id="zoznam"{% if not karta and ((hladat and clenovia|length != 1) or request.args.get('zoradit')) %} open{% endif %}>
     <summary><strong>Zoznam členov</strong> ({{ clenovia|length }}{% if hladat %}, hľadanie „{{ hladat }}“{% endif %})</summary>
     <form method="get" action="{{ url_for('evidencia.zo', slug=zo.slug) }}" class="zoznam-clenov__zoradenie"
@@ -179,8 +165,23 @@
           {% for k, n in zoradenia.items() %}<option value="{{ k }}" {% if zoradit == k %}selected{% endif %}>{{ n }}</option>{% endfor %}
         </select></label>
       {% if moze_menit or prihlaseny_clen.rola == 'vedenie' %}<a class="tlacidlo tlacidlo--sekundarne" href="{{ url_for('evidencia.kvartal_zo', slug=zo.slug) }}">Prijatí a odídení</a>{% endif %}
+      {% if zmeny %}<a class="tlacidlo tlacidlo--sekundarne" href="#zmeny" onclick="var z = document.getElementById('zmeny'); z.hidden = !z.hidden; return false;">Zmeny údajov od členov ({{ zmeny|length }})</a>{% endif %}
       <a href="{{ url_for('evidencia.archiv_zo', slug=zo.slug) }}">Zobraziť archív odídených</a>
     </form>
+  {% if zmeny %}
+    <div id="zmeny" class="zmeny-clenov" hidden>
+      <p><strong>Zmeny údajov od členov</strong> ({{ zmeny|length }}, posledná {{ zmeny[0].cas }})</p>
+      <div class="tabulka-obal"><table class="tabulka">
+        <thead><tr><th>Kedy</th><th>Člen</th><th>Zmena</th></tr></thead>
+        <tbody>
+          {% for z in zmeny %}
+            <tr><td>{{ z.cas }}</td><td>{{ z.meno }} ({{ z.cislo }})</td>
+              <td>{% for st, stare, nove in z.zmeny %}{{ st|stlpec }}: {{ stare or '–' }} → <strong>{{ nove or '–' }}</strong><br>{% endfor %}</td></tr>
+          {% endfor %}
+        </tbody>
+      </table></div>
+    </div>
+  {% endif %}
   {% if clenovia %}
     {% set odkazove_stlpce = ['Identifikačné číslo', 'Meno poisteného', 'Priezvisko / Názov poisteného'] %}
     <div class="tabulka-obal">

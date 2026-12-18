@@ -830,3 +830,4 @@ input[type="password"]::-ms-reveal { display: none; }
 .foto-clena--prazdna:hover { background-color: #efe7d2; }
 .uc-obdobia { margin-bottom: 12px; }
 .uc-obdobia summary { cursor: pointer; color: var(--zlata-tmava, #6b5a00); }
+.zmeny-clenov { margin: 0 0 20px; }
