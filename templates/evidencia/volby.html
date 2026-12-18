@@ -15,8 +15,8 @@
     }
   </style>
   <div class="netlacit">
-    {% if moze_menit or je_spravca or (prihlaseny_clen and prihlaseny_clen.rola == 'vedenie') %}<a class="spat" href="{{ url_for('evidencia.zo', slug=zo.slug) }}">&larr; Členovia ZO {{ zo.mesto }}</a>
-    {% else %}<a class="spat" href="{{ url_for('ucet.moje_konto') }}">&larr; Moje konto</a>{% endif %}
+    {% set slug_zo, aktivna = zo.slug, 'volby' %}{% include "evidencia/_zo_zalozky.html" %}
+    {% if not zo_hlavicka(zo.slug) %}<a class="spat" href="{{ url_for('ucet.moje_konto') }}">&larr; Moje konto</a>{% endif %}
     <h1 class="nadpis">Voľby – ZO {{ zo.mesto }}</h1>
   </div>
   <details class="panel volby-okno"{% if uz_zadane %} open{% endif %}>

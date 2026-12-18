@@ -4,7 +4,7 @@
 {% macro roky_text(od, do) %}{% if do is none %}{{ '%g'|format(od) }} a viac rokov{% else %}{{ '%g'|format(od) }} až {{ '%g'|format(do) }} rokov{% endif %}{% endmacro %}
 {% block content %}
   <div class="netlacit">
-    {% if zo %}<a class="spat" href="{{ url_for('evidencia.zo', slug=zo.slug) }}">&larr; Členovia ZO {{ zo.mesto }}</a>
+    {% if zo %}{% set slug_zo, aktivna = zo.slug, 'odmeny' %}{% include "evidencia/_zo_zalozky.html" %}
     {% else %}<a class="spat" href="{{ url_for('evidencia.prehlad') }}">&larr; Evidencia členov</a>{% endif %}
     <h1 class="nadpis">Odmeny podľa dĺžky členstva{% if zo %} – ZO {{ zo.mesto }}{% endif %}</h1>
     <form method="get" class="formular prezencna-nastavenie" id="odmeny-form">

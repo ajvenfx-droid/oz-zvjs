@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% block title %}Dotazníky ZO {{ mesto }} – {{ nazov_zvazu }}{% endblock %}
 {% block content %}
-  <a class="spat" href="{{ url_for('evidencia.zo', slug=slug) }}">&larr; Členovia ZO {{ mesto }}</a>
+  {% set slug_zo, aktivna = slug, 'dotazniky' %}{% include "evidencia/_zo_zalozky.html" %}
   <div class="riadok-nadpis">
     <h1 class="nadpis">Dotazníky ZO {{ mesto }}</h1>
     <a class="tlacidlo" href="{{ url_for('anketa.uprav_anketu', zo=slug) }}">+ Nový dotazník</a>
