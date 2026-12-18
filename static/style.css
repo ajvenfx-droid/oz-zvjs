@@ -832,6 +832,25 @@ input[type="password"]::-ms-reveal { display: none; }
 .uc-obdobia summary { cursor: pointer; color: var(--zlata-tmava, #6b5a00); }
 .zmeny-clenov { margin: 0 0 20px; }
 /* záložky na stránke ZO: otvorená záložka je zvýraznená */
-.tlacidlo.zo-zalozka[aria-current] { box-shadow: inset 0 -4px 0 rgba(0, 0, 0, 0.35); }
+.zo-bok .tlacidlo[aria-current] { box-shadow: inset 0 -4px 0 rgba(0, 0, 0, 0.35); }
 .tlacidlo.tlacidlo--sekundarne[aria-current] { background: var(--zlata-tmava); color: #fff; }
 .zo-odkazy a[aria-current] { font-weight: 700; text-decoration: none; color: var(--zlata-tmava); }
+/* stránky ZO: záložky v ľavom stĺpci pod sebou, obsah vpravo */
+.zo-bok { margin-bottom: 16px; }
+@media (min-width: 1000px) {
+  main.obsah:has(> .zo-bok) { max-width: 1440px; display: grid; grid-template-columns: 240px minmax(0, 1fr); column-gap: 28px; row-gap: 0; align-items: start; }
+  main.obsah:has(> .zo-bok) > * { grid-column: 2; }
+  main.obsah:has(> .zo-bok) > .zo-hlava, main.obsah:has(> .zo-bok) > .oznam { grid-column: 1 / -1; }
+  main.obsah:has(> .zo-bok) > .zo-bok { grid-column: 1; grid-row: span 200; position: sticky; top: 16px; margin: 0; }
+  .zo-bok .zo-bok__tlacidla { flex-direction: column; flex-wrap: nowrap; align-items: stretch; gap: 8px; }
+  .zo-bok .zo-bok__tlacidla .tlacidlo { width: 100%; text-align: left; margin: 0; }
+  .zo-bok .zo-odkazy { flex-direction: column; gap: 0; margin-top: 18px; border-top: 1px solid #e5dcc3; padding-top: 8px; }
+  .zo-bok .zo-odkazy a { padding: 7px 4px; border-bottom: 1px solid #f0eadb; }
+  .zo-bok .zo-odkazy a[hidden] { display: none; }
+}
+.zo-bok .tlacidlo[aria-current]:not(.tlacidlo--sekundarne) { background: #4f3f00; border-color: #4f3f00; color: #fff; }
+.zo-bok .zo-odkazy { width: 100%; }
+@media (min-width: 1000px) {
+  .zo-bok .tlacidlo[aria-current] { box-shadow: inset 6px 0 0 rgba(0, 0, 0, 0.35); }
+  .zo-bok .zo-bok__tlacidla .zo-odkazy { margin: -2px 0 6px 14px; padding-top: 0; border-top: 0; border-left: 2px solid #e5dcc3; padding-left: 8px; width: auto; }
+}

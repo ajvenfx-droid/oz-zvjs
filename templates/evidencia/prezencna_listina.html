@@ -1,8 +1,8 @@
 {% extends "base.html" %}
 {% block title %}Prezenčná listina – ZO {{ zo.mesto }} – {{ nazov_zvazu }}{% endblock %}
 {% block content %}
+  {% set slug_zo, aktivna = zo.slug, 'prezencna' %}{% include "evidencia/_zo_zalozky.html" %}
   <div class="netlacit">
-    {% set slug_zo, aktivna = zo.slug, 'prezencna' %}{% include "evidencia/_zo_zalozky.html" %}
     {% if not zo_hlavicka(zo.slug) %}<a class="spat" href="{{ url_for('ucet.moje_konto') }}">&larr; Moje konto</a>{% endif %}
     <h1 class="nadpis">Prezenčná listina – ZO {{ zo.mesto }}</h1>
     {% if ulozene %}
