@@ -87,8 +87,8 @@
     </select>
   {% endmacro %}
   {% set predseda_zo = 'podpredseda' in nastavuje %}
-  <details class="panel zoznam-clenov" id="struktura">
-    <summary><strong>Organizačná štruktúra</strong></summary>
+  <section class="panel zoznam-clenov" id="struktura" hidden>
+    <h2>ORGANIZAČNÁ ŠTRUKTÚRA</h2>
 
     <h3>Výbor ZO</h3>
     <p>Predseda: <strong>{{ vedenie.predseda.meno if vedenie.predseda else '–' }}</strong>
@@ -149,7 +149,7 @@
       <p class="info">{% if predseda_zo %}Podpredsedu, výbor ZO a revíznu komisiu vyberá predseda ZO.{% else %}Predsedu vyberá správca, ostatných vyberie predseda ZO.{% endif %}
         Predseda a podpredseda majú prístup na zmeny členov tejto ZO a dostávajú upozornenia, keď si člen zmení údaje.</p>
     {% endif %}
-  </details>
+  </section>
   {% if zmeny %}
     <details class="panel">
       <summary><strong>Zmeny údajov od členov</strong> ({{ zmeny|length }}, posledná {{ zmeny[0].cas }})</summary>
@@ -208,13 +208,19 @@
   </details>
   <script>
     // tlačidlá Zoznam členov / Organizačná štruktúra: otvorí sa vybraná časť, druhá sa zavrie
+    // (organizačná štruktúra je skrytá úplne, zobrazí sa len cez tlačidlo)
+    function jeOtvorena(c) { return c.tagName === 'DETAILS' ? c.open : !c.hidden; }
+    function nastavOtvorenu(c, ano) { if (c.tagName === 'DETAILS') c.open = ano; else c.hidden = !ano; }
     function prepniCast(id) {
       var c = document.getElementById(id);
-      c.open = !c.open;
-      ['zoznam', 'struktura'].forEach(function (i) { if (i !== id && c.open) document.getElementById(i).open = false; });
-      if (c.open) c.scrollIntoView({behavior: 'smooth'});
+      nastavOtvorenu(c, !jeOtvorena(c));
+      ['zoznam', 'struktura'].forEach(function (i) { if (i !== id && jeOtvorena(c)) nastavOtvorenu(document.getElementById(i), false); });
+      if (jeOtvorena(c)) c.scrollIntoView({behavior: 'smooth'});
       return false;
     }
-    if (location.hash === '#zoznam' || location.hash === '#struktura') document.getElementById(location.hash.slice(1)).open = true;
+    if (location.hash === '#zoznam' || location.hash === '#struktura') {
+      var c = document.getElementById(location.hash.slice(1));
+      nastavOtvorenu(c, true); c.scrollIntoView();
+    }
   </script>
 {% endblock %}
