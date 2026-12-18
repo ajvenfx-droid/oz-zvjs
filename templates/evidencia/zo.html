@@ -231,6 +231,13 @@
       if (document.querySelector('.karta-clena') || (c.hidden && c.tagName === 'DETAILS')) {
         location.href = {{ url_for('evidencia.zo', slug=zo.slug)|tojson }} + '#!' + id; return false;  // '#!' → prehliadač stránku neposunie
       }
+      // opätovné kliknutie na otvorený Zoznam členov zbalí / rozbalí jeho podzáložky (zoznam vpravo ostane)
+      if (id === 'zoznam' && c.open && !document.querySelector('.karta-clena')
+          && document.querySelector('.zo-zalozka[data-cast=zoznam][aria-current]')
+          && !document.querySelector('.zo-odkazy [data-cast=zmeny][aria-current]')) {
+        document.querySelectorAll('.zo-bok .zo-odkazy').forEach(function (d) { d.classList.toggle('zo-odkazy--tlmene'); });
+        return false;
+      }
       ukazCast(id);  // ľavé menu ostane na mieste, obsah vpravo sa ukáže od vrchu
       var v = window.zoVrchObsahu && window.zoVrchObsahu();
       if (v !== null && v !== undefined && window.scrollY > v) window.scrollTo(0, v);
