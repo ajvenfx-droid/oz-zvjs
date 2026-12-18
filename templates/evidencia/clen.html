@@ -147,10 +147,7 @@
   </script>
   {% endif %}
   {% if clen_id %}
-    <form method="post" onsubmit="return confirm('Naozaj vymazať tohto člena z evidencie?');">
-      <input type="hidden" name="akcia" value="zmazat">
-      <p><button type="submit" class="odkaz-tlacidlo">Vymazať člena z evidencie</button></p>
-    </form>
+    <div class="zmazat-clena">{% set zmazat_url, zmazat_trieda = url_for('evidencia.uprav_clena', slug=zo.slug, clen_id=clen_id), 'odkaz-tlacidlo' %}{% include "evidencia/_zmazat_clena.html" %}</div>
   {% endif %}
   <script>
     // návrat do zoznamu členov tam, kde bol (otvorený zoznam, hľadanie, zoradenie, pozícia)

@@ -868,3 +868,20 @@ input[type="number"] { font: inherit; padding: 8px 10px; border: 1px solid #c9c2
 .zo-zoznam > summary { display: none; }
 .zo-odkazy--skryte { display: none; }
 .zo-odkazy a.zo-skryte { display: none; }
+/* karta člena: Upraviť a Vymazať vedľa seba */
+.karta-clena__akcie { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.karta-clena__akcie form { margin: 0; }
+.tlacidlo--zmazat { color: #a12a1f; border-color: #a12a1f; }
+.tlacidlo--zmazat:hover { background: #a12a1f; color: #fff; }
+/* okno na vymazanie člena (dátum skončenia členstva a dôvod) */
+.okno-zmazat { border: 0; border-radius: 10px; padding: 24px 28px; width: min(440px, 92vw); box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3); white-space: normal; text-align: left; }
+.okno-zmazat::backdrop { background: rgba(0, 0, 0, 0.45); }
+.okno-zmazat h2 { margin: 0 0 6px; font-size: 1.2rem; }
+.okno-zmazat .pole { display: block; margin: 12px 0; }
+.okno-zmazat input { width: 100%; box-sizing: border-box; }
+.okno-zmazat .akcie { margin-top: 18px; }
+.tlacidlo--zmazat-plne { background: #a12a1f; border-color: #a12a1f; color: #fff; }
+.tlacidlo--zmazat-plne:hover { background: #7d1f17; border-color: #7d1f17; }
+.okno-zmazat form { display: block; margin: 0; }
+.zmazat-clena { margin: 16px 0; }
+.okno-zmazat .pole__nazov { display: block; margin-bottom: 4px; }

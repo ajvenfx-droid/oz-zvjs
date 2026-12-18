@@ -535,6 +535,11 @@ def vyzaduj(menit=False):
 
 
 @bp.app_template_global()
+def dnes_iso():
+    return datetime.now().strftime("%Y-%m-%d")
+
+
+@bp.app_template_global()
 def zo_hlavicka(slug):
     """Údaje pre hlavičku ZO so záložkami; None, ak prihlásený nemá prístup na stránku ZO."""
     p = pristup(slug)
@@ -1098,8 +1103,18 @@ def uprav_clena(slug, clen_id=None):
     if request.method == "POST":
         akcia = request.form.get("akcia")
         if akcia == "zmazat" and clen_id is not None:
+            # povinný dátum skončenia členstva (uloží sa ako výstup z poistenia) a nepovinný dôvod
+            koniec = request.form.get("koniec", "").strip()
+            m = re.fullmatch(r"(\d{4})-(\d{2})-(\d{2})", koniec)
+            koniec = f"{m.group(3)}.{m.group(2)}.{m.group(1)}" if m else koniec
+            if not _den(koniec):
+                flash("Člen nebol vymazaný: zadajte dátum skončenia členstva.")
+                return redirect(request.referrer or url_for("evidencia.uprav_clena", slug=slug, clen_id=clen_id))
             r = db.execute("SELECT kluc, farba, udaje FROM evidencia_clen WHERE id = ?", (clen_id,)).fetchone()
-            archivuj(db, slug, r["kluc"], r["farba"], r["udaje"], "vymazaný ručne")
+            u = json.loads(r["udaje"])
+            u["Dátum výstupu z poistenia"] = _den(koniec).strftime("%d.%m.%Y")
+            dovod = request.form.get("dovod", "").strip()[:300] or "vymazaný ručne"
+            archivuj(db, slug, r["kluc"], r["farba"], json.dumps(u, ensure_ascii=False), dovod)
             db.execute("DELETE FROM evidencia_clen WHERE id = ?", (clen_id,))
             db.commit()
             synchronizuj_prihlasovanie(db)

@@ -1,0 +1,18 @@
+{# Vymazanie člena z evidencie (presun do archívu): okno s povinným dátumom skončenia členstva a nepovinným dôvodom.
+   Parametre: zmazat_url, zmazat_trieda (vzhľad tlačidla) #}
+<button type="button" class="{{ zmazat_trieda }}" onclick="var d = this.nextElementSibling; d.showModal(); d.querySelector('[name=koniec]').focus();">Vymazať člena z evidencie</button>
+<dialog class="okno-zmazat">
+  <form method="post" action="{{ zmazat_url }}" class="formular">
+    <input type="hidden" name="akcia" value="zmazat">
+    <h2>Vymazať člena z evidencie</h2>
+    <p class="info">Člen sa presunie do archívu odídených.</p>
+    <label class="pole"><span class="pole__nazov">Skončenie členstva <span class="povinne">*</span></span>
+      <input type="date" name="koniec" required value="{{ dnes_iso() }}"></label>
+    <label class="pole"><span class="pole__nazov">Dôvod (nepovinné)</span>
+      <input type="text" name="dovod" maxlength="300" placeholder="napr. odchod do dôchodku, výpoveď…"></label>
+    <div class="akcie akcie--zalomit">
+      <button type="submit" class="tlacidlo tlacidlo--zmazat-plne">Vymazať</button>
+      <button type="button" class="tlacidlo tlacidlo--sekundarne" onclick="this.closest('dialog').close();">Zrušiť</button>
+    </div>
+  </form>
+</dialog>
