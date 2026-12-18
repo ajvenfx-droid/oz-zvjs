@@ -2,6 +2,7 @@
 {% block title %}Člen ZO {{ zo.mesto }} – {{ nazov_zvazu }}{% endblock %}
 {% block obsah_trieda %} obsah--siroke{% endblock %}
 {% block content %}
+  {% set slug_zo, aktivna = zo.slug, 'clen' %}{% include "evidencia/_zo_zalozky.html" %}
   <a class="spat" id="spat-zoznam" href="{{ url_for('evidencia.zo', slug=zo.slug) }}">&larr; Členovia ZO {{ zo.mesto }}</a>
   {% set u = clen.udaje %}
   {% set meno = [u.get('Titul', ''), u.get('Meno poisteného', ''), u.get('Priezvisko / Názov poisteného', ''), u.get('Titul za menom', '')]|select|join(' ') %}
