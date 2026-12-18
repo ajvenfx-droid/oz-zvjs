@@ -60,6 +60,7 @@
     {% endfor %}
     </div>
     <div class="formular--clen__akcie"><button type="submit" class="tlacidlo">Uložiť zmeny</button>
+      {% if clen_id %}<button type="button" class="tlacidlo tlacidlo--sekundarne tlacidlo--zmazat" onclick="var d = document.getElementById('okno-zmazat-clena'); d.showModal(); d.querySelector('[name=koniec]').focus();">Vymazať člena z evidencie</button>{% endif %}
       <span class="info">Polia označené <span class="povinne-hviezda">*</span> sú povinné.</span></div>
   </form>
     </div>
@@ -147,6 +148,7 @@
   </script>
   {% endif %}
   {% if clen_id %}
+    {# okno na vymazanie (formulár nemôže byť vo formulári úprav); tlačidlo je vedľa „Uložiť zmeny“ #}
     <div class="zmazat-clena">{% set zmazat_url, zmazat_trieda = url_for('evidencia.uprav_clena', slug=zo.slug, clen_id=clen_id), 'odkaz-tlacidlo' %}{% include "evidencia/_zmazat_clena.html" %}</div>
   {% endif %}
   <script>
