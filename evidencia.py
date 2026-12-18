@@ -864,7 +864,7 @@ def nastav_vedenie(slug):
                 (cislo, slug, funkcia))
     db.commit()
     flash(f"Organizačná štruktúra ZO {zo['mesto']} bola uložená.")
-    return redirect(url_for("evidencia.zo", slug=slug))
+    return redirect(url_for("evidencia.zo", slug=slug) + "#struktura")
 
 
 def zo_organov_clena(db, cislo):

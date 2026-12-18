@@ -799,6 +799,7 @@ body { font-variant-numeric: lining-nums; font-feature-settings: "lnum" 1; }
 .formular--clen .pole--povinne input { background: #fbf5e2; border-color: #d9c690; }
 .povinne-hviezda { color: #b3261e; font-weight: 700; }
 .formular--clen__akcie { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+.zoznam-clenov { scroll-margin-top: 170px; }  /* pri rolovaní na časť ostane nadpis pod hornou lištou */
 .zoznam-clenov > summary { cursor: pointer; font-size: 1.1rem; color: var(--zlata-tmava); }
 .zoznam-clenov__zoradenie { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 24px; margin: 14px 0; }
 .zoznam-clenov__zoradenie select { margin-left: 8px; }
@@ -820,3 +821,6 @@ input[type="password"]::-ms-reveal { display: none; }
   .lista-zobrazenie select { max-width: 100%; }
   .lista-uctu .lista-zobrazenie { flex-basis: 100%; display: flex; justify-content: center; }
 }
+/* v zozname členov sa člen otvára kliknutím na číslo, meno alebo priezvisko */
+.tabulka--evidencia td a { color: inherit; text-decoration: none; }
+.tabulka--evidencia td a:hover { color: var(--zlata-tmava); text-decoration: underline; }
