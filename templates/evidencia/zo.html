@@ -1,8 +1,6 @@
 {% extends "base.html" %}
 {% block title %}Členovia ZO {{ zo.mesto }} – {{ nazov_zvazu }}{% endblock %}
 {% block content %}
-  {# po príchode bez hľadania/zoradenia (napr. z hornej lišty) je zoznam zavretý; otvorí ho záložka alebo #zoznam v adrese #}
-  {% set zoznam_otvoreny = not karta and request.args %}
   {% set slug_zo, aktivna = zo.slug, 'zoznam' %}{% include "evidencia/_zo_zalozky.html" %}
   {% if karta %}
   <section class="panel karta-clena">
@@ -154,7 +152,7 @@
   {% endif %}
   {# člen vybraný z návrhov našepkávača alebo šípkami na karte → zoznam pod kartou sa nezobrazuje #}
   {% set bez_zoznamu = karta and (request.args.get('vyber') or request.args.get('clen')) %}
-  <details class="zoznam-clenov zo-zoznam" id="zoznam"{% if bez_zoznamu %} hidden{% endif %}{% if zoznam_otvoreny %} open{% endif %}>
+  <details class="zoznam-clenov zo-zoznam" id="zoznam"{% if bez_zoznamu %} hidden{% endif %}{% if not karta %} open{% endif %}>
     <summary><strong>Zoznam členov</strong> ({{ clenovia|length }}{% if hladat %}, hľadanie „{{ hladat }}“{% endif %})</summary>
     <h1 class="nadpis">Zoznam členov</h1>
     <p class="info">Počet: <strong>{{ clenovia|length }}</strong>{% if hladat %} · hľadanie „{{ hladat }}“{% endif %}</p>
