@@ -19,15 +19,6 @@
 <nav class="netlacit zo-bok" aria-label="Záložky ZO">
     <div class="akcie akcie--zalomit zo-bok__tlacidla">
       {{ zalozka('zoznam', 'Zoznam členov', '#zoznam' if na_zo else zo_url + '#!zoznam') }}
-      {# podzáložky sú v menu vždy (mimo Zoznamu členov neviditeľné), aby tlačidlá pod nimi neposkakovali #}
-      <div class="zo-odkazy{% if not (na_zo or podzalozka) %} zo-odkazy--skryte" aria-hidden="true{% endif %}">
-        {{ odkaz('archiv', 'Archív', url_for('evidencia.archiv_zo', slug=slug_zo)) }}
-        {% if h.menit or h.vedenie %}{{ odkaz('kvartal', 'Evidencia pohybu', url_for('evidencia.kvartal_zo', slug=slug_zo)) }}{% endif %}
-        {% if na_zo and zmeny %}<a class="len-so-zoznamom zo-skryte" data-cast="zmeny" href="#!zmeny" onclick="return prepniCast('zmeny');">Zmeny údajov od členov ({{ zmeny|length }})</a>
-        {% elif h.zmeny %}<a href="{{ zo_url }}#!zmeny">Zmeny údajov od členov ({{ h.zmeny }})</a>{% endif %}
-        {% if h.menit %}{{ odkaz('fotky', 'Nahrať fotky hromadne', url_for('evidencia.fotky_zo', slug=slug_zo)) }}{% endif %}
-        {{ odkaz('excel', 'Stiahnuť Excel (.xlsx)', url_for('evidencia.export_xlsx', slug=slug_zo, hladat=(hladat or None) if na_zo else None, zoradit=zoradit if na_zo else None)) }}
-      </div>
       {{ zalozka('struktura', 'Organizačná štruktúra', '#struktura' if na_zo else zo_url + '#!struktura') }}
       {{ zalozka('benefity', 'Benefity', url_for('hodinky.benefity', slug=slug_zo)) }}
       {% if h.menit %}{{ zalozka('dotazniky', 'Dotazníky', url_for('anketa.dotazniky_zo', slug=slug_zo)) }}{% endif %}
@@ -35,6 +26,16 @@
       {{ zalozka('volby', 'Voľby', url_for('evidencia.volby', slug=slug_zo)) }}
       {{ tlacidlo('vyrocia', 'Výročia členstva', url_for('evidencia.vyrocia_zo', slug=slug_zo)) }}
       {% if h.menit %}{{ tlacidlo('odmeny', 'Odmeny podľa členstva', url_for('evidencia.odmeny_zo', slug=slug_zo)) }}{% endif %}
+      {# podzáložky Zoznamu členov sú na konci menu (len pri Zozname členov), takže hlavné tlačidlá nikdy neposkočia #}
+      <div class="zo-odkazy{% if not (na_zo or podzalozka) %} zo-odkazy--skryte" aria-hidden="true{% endif %}">
+        <span class="zo-odkazy__nadpis">Zoznam členov</span>
+        {{ odkaz('archiv', 'Archív', url_for('evidencia.archiv_zo', slug=slug_zo)) }}
+        {% if h.menit or h.vedenie %}{{ odkaz('kvartal', 'Evidencia pohybu', url_for('evidencia.kvartal_zo', slug=slug_zo)) }}{% endif %}
+        {% if na_zo and zmeny %}<a class="len-so-zoznamom zo-skryte" data-cast="zmeny" href="#!zmeny" onclick="return prepniCast('zmeny');">Zmeny údajov od členov ({{ zmeny|length }})</a>
+        {% elif h.zmeny %}<a href="{{ zo_url }}#!zmeny">Zmeny údajov od členov ({{ h.zmeny }})</a>{% endif %}
+        {% if h.menit %}{{ odkaz('fotky', 'Nahrať fotky hromadne', url_for('evidencia.fotky_zo', slug=slug_zo)) }}{% endif %}
+        {{ odkaz('excel', 'Stiahnuť Excel (.xlsx)', url_for('evidencia.export_xlsx', slug=slug_zo, hladat=(hladat or None) if na_zo else None, zoradit=zoradit if na_zo else None)) }}
+      </div>
     </div>
   <script>
     // prepnutie záložky (aj na inú stránku) neposunie stránku ani ľavé menu – pozícia sa zachová

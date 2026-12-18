@@ -240,6 +240,7 @@
     // odkazy Archív / Evidencia pohybu / Zmeny údajov od členov sú viditeľné len pri otvorenom Zozname členov
     function ukazOdkazy(ano) {
       document.querySelectorAll('.len-so-zoznamom').forEach(function (a) { a.classList.toggle('zo-skryte', !ano); a.tabIndex = ano ? 0 : -1; });
+      document.querySelectorAll('.zo-bok .zo-odkazy').forEach(function (d) { d.classList.toggle('zo-odkazy--skryte', !ano); });
     }
     // aj pri karte člena (vybraný cez hľadanie) patrí stránka pod Zoznam členov → podzáložky ostanú viditeľné
     if (document.getElementById('zoznam').open) ukazOdkazy(true);
