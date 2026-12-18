@@ -1057,6 +1057,15 @@ def export_xlsx(slug):
     )
 
 
+def _navrat_do_zoznamu(slug):
+    """Adresa zoznamu členov, kam sa vrátiť po uložení (s hľadaním a zoradením, ak ich člen mal)."""
+    zaklad = url_for("evidencia.zo", slug=slug)
+    spat = request.form.get("spat", "")
+    if spat.startswith(zaklad + "?") and "//" not in spat and "\\" not in spat:
+        return spat.split("#")[0] + "#zoznam"
+    return zaklad + "#zoznam"
+
+
 @bp.route("/<slug>/clen/novy", methods=["GET", "POST"])
 @bp.route("/<slug>/clen/<int:clen_id>", methods=["GET", "POST"])
 @vyzaduj(menit=True)
@@ -1079,7 +1088,7 @@ def uprav_clena(slug, clen_id=None):
             db.commit()
             synchronizuj_prihlasovanie(db)
             flash("Člen bol vymazaný z evidencie a presunutý do archívu odídených.")
-            return redirect(url_for("evidencia.zo", slug=slug))
+            return redirect(_navrat_do_zoznamu(slug))
         udaje = {st: request.form.get(f"st_{i}", "").strip() for i, st in enumerate(stlpce)}
         if re.fullmatch(r"\+?421", udaje.get("Kontakt", "").replace(" ", "")):
             udaje["Kontakt"] = ""  # len predvyplnená predvoľba, číslo nezadané
@@ -1108,7 +1117,7 @@ def uprav_clena(slug, clen_id=None):
         synchronizuj_prihlasovanie(db)
         flash("Člen je označený ako odídený (červený) a bol presunutý do archívu odídených."
               if farba == "cervena" else "Údaje člena boli uložené.")
-        return redirect(url_for("evidencia.zo", slug=slug))
+        return redirect(_navrat_do_zoznamu(slug))
     if clen_id is None and "Identifikačné číslo" in stlpce:
         dalsie = dalsie_cislo(db, slug)
         if dalsie:

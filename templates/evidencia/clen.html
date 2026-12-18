@@ -2,7 +2,7 @@
 {% block title %}Člen ZO {{ zo.mesto }} – {{ nazov_zvazu }}{% endblock %}
 {% block obsah_trieda %} obsah--siroke{% endblock %}
 {% block content %}
-  <a class="spat" href="{{ url_for('evidencia.zo', slug=zo.slug) }}">&larr; Členovia ZO {{ zo.mesto }}</a>
+  <a class="spat" id="spat-zoznam" href="{{ url_for('evidencia.zo', slug=zo.slug) }}">&larr; Členovia ZO {{ zo.mesto }}</a>
   {% set u = clen.udaje %}
   {% set meno = [u.get('Titul', ''), u.get('Meno poisteného', ''), u.get('Priezvisko / Názov poisteného', ''), u.get('Titul za menom', '')]|select|join(' ') %}
   {% if clen_id %}
@@ -151,4 +151,16 @@
       <p><button type="submit" class="odkaz-tlacidlo">Vymazať člena z evidencie</button></p>
     </form>
   {% endif %}
+  <script>
+    // návrat do zoznamu členov tam, kde bol (otvorený zoznam, hľadanie, zoradenie, pozícia)
+    (function () {
+      var zoznam = {{ url_for('evidencia.zo', slug=zo.slug)|tojson }}, ulozene;
+      try { ulozene = JSON.parse(sessionStorage.getItem('navrat:' + zoznam) || 'null'); } catch (e) {}
+      var spat = zoznam + (ulozene && ulozene.hladanie ? ulozene.hladanie : '?');
+      document.getElementById('spat-zoznam').href = spat + '#zoznam';
+      document.querySelectorAll('form').forEach(function (f) {
+        var i = document.createElement('input'); i.type = 'hidden'; i.name = 'spat'; i.value = spat; f.appendChild(i);
+      });
+    })();
+  </script>
 {% endblock %}
