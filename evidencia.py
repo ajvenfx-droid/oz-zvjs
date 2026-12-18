@@ -199,6 +199,7 @@ def init_db(db):
     if "sluzobne_hash" not in stlpce_clen:
         db.execute("ALTER TABLE clen ADD COLUMN sluzobne_hash TEXT NOT NULL DEFAULT ''")
     db.commit()
+    oprav_vratenych_z_archivu(db)
     synchronizuj_prihlasovanie(db)
 
 
@@ -1396,6 +1397,47 @@ def archiv_foto(slug, zaznam_id):
     return Response(f["data"], mimetype=f["typ"], headers={"Cache-Control": "private, max-age=86400"})
 
 
+def _cislo_ako_int(udaje):
+    c = re.sub(r"\s+", "", udaje.get("Identifikačné číslo", ""))
+    return int(c) if c.isdigit() else None
+
+
+def _miesto_podla_cisla(db, slug, udaje, okrem_id=None):
+    """Poradie, na ktoré patrí člen podľa identifikačného čísla (pred prvého člena s vyšším číslom).
+    Členov od toho miesta posunie o jedno nižšie. Bez čísla alebo za najvyšším číslom → na koniec."""
+    cislo = _cislo_ako_int(udaje)
+    riadky = db.execute("SELECT id, poradie, udaje FROM evidencia_clen WHERE zo_slug = ? ORDER BY poradie, id",
+                        (slug,)).fetchall()
+    if cislo is not None:
+        for r in riadky:
+            if r["id"] == okrem_id:
+                continue
+            ine = _cislo_ako_int(json.loads(r["udaje"]))
+            if ine is not None and ine > cislo:
+                db.execute("UPDATE evidencia_clen SET poradie = poradie + 1 WHERE zo_slug = ? AND poradie >= ?"
+                           + (" AND id != ?" if okrem_id else ""),
+                           (slug, r["poradie"]) + ((okrem_id,) if okrem_id else ()))
+                return r["poradie"]
+    return max([r["poradie"] for r in riadky if r["id"] != okrem_id], default=0) + 1
+
+
+def oprav_vratenych_z_archivu(db):
+    """Jednorazovo (verzia 1.207): členov vrátených z archívu pred opravou presunie z konca zoznamu
+    na miesto podľa identifikačného čísla."""
+    kluc = "oprava:vrateni-z-archivu-1.207"
+    if db.execute("SELECT 1 FROM nastavenie WHERE kluc = ?", (kluc,)).fetchone():
+        return
+    for slug, cisla in {"banska-bystrica": ("100207", "100197", "100149", "100184")}.items():
+        for cislo in cisla:
+            for r in db.execute("SELECT id, udaje FROM evidencia_clen WHERE zo_slug = ?", (slug,)).fetchall():
+                u = json.loads(r["udaje"])
+                if re.sub(r"\s+", "", u.get("Identifikačné číslo", "")) == cislo:
+                    db.execute("UPDATE evidencia_clen SET poradie = ? WHERE id = ?",
+                               (_miesto_podla_cisla(db, slug, u, okrem_id=r["id"]), r["id"]))
+    db.execute("INSERT INTO nastavenie (kluc, hodnota) VALUES (?, '1')", (kluc,))
+    db.commit()
+
+
 @bp.route("/<slug>/archiv/<int:zaznam_id>/obnovit", methods=["POST"])
 @vyzaduj(menit=True)
 def archiv_obnovit(slug, zaznam_id):
@@ -1403,8 +1445,8 @@ def archiv_obnovit(slug, zaznam_id):
     r = db.execute("SELECT * FROM evidencia_archiv WHERE id = ? AND zo_slug = ?", (zaznam_id, slug)).fetchone()
     if r is None:
         abort(404)
-    poradie = db.execute("SELECT COALESCE(MAX(poradie), 0) + 1 FROM evidencia_clen WHERE zo_slug = ?",
-                         (slug,)).fetchone()[0]
+    # vrátený člen sa zaradí na pôvodné miesto podľa identifikačného čísla, nie na koniec zoznamu
+    poradie = _miesto_podla_cisla(db, slug, json.loads(r["udaje"]))
     db.execute("INSERT INTO evidencia_clen (zo_slug, poradie, kluc, farba, udaje) VALUES (?, ?, ?, ?, ?)",
                (slug, poradie, r["kluc"], "" if r["farba"] == "cervena" else r["farba"], r["udaje"]))
     db.execute("DELETE FROM evidencia_archiv WHERE id = ?", (zaznam_id,))
