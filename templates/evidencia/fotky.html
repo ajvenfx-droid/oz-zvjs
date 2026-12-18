@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% block title %}Hromadné nahratie fotiek – {{ nazov_zvazu }}{% endblock %}
 {% block content %}
-  {% if zo %}<a class="spat" href="{{ url_for('evidencia.zo', slug=zo.slug) }}">&larr; Členovia ZO {{ zo.mesto }}</a>
+  {% if zo %}{% set slug_zo, aktivna = zo.slug, 'fotky' %}{% include "evidencia/_zo_zalozky.html" %}
   {% else %}<a class="spat" href="{{ url_for('evidencia.prehlad') }}">&larr; Evidencia členov</a>{% endif %}
   <h1 class="nadpis">Hromadné nahratie fotiek{% if zo %} – ZO {{ zo.mesto }}{% endif %}</h1>
   <section class="panel">

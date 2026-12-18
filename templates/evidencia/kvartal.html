@@ -3,7 +3,7 @@
 {% macro meno(c) %}{{ (c.titul ~ ' ') if c.titul }}{{ c.meno }}{{ (', ' ~ c.titul_za) if c.titul_za }}{% endmacro %}
 {% block content %}
   <div class="netlacit">
-    {% if zo %}<a class="spat" href="{{ url_for('evidencia.zo', slug=zo.slug) }}">&larr; Členovia ZO {{ zo.mesto }}</a>
+    {% if zo %}{% set slug_zo, aktivna = zo.slug, 'kvartal' %}{% include "evidencia/_zo_zalozky.html" %}
     {% else %}<a class="spat" href="{{ url_for('evidencia.prehlad') }}">&larr; Evidencia členov</a>{% endif %}
     <form method="get" class="formular prezencna-nastavenie">
       <label class="pole"><span class="pole__nazov">Rok</span>

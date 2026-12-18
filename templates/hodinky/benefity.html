@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% block title %}Benefity ZO {{ zo.mesto }} – {{ nazov_zvazu }}{% endblock %}
 {% block content %}
-  <a class="spat" href="{{ url_for('evidencia.zo', slug=slug) }}">&larr; Členovia ZO {{ zo.mesto }}</a>
+  {% set slug_zo, aktivna = slug, 'benefity' %}{% include "evidencia/_zo_zalozky.html" %}
   <h1 class="nadpis">Benefity ZO {{ zo.mesto }}</h1>
   {% if benefity %}
     <div class="benefity">

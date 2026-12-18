@@ -2,8 +2,8 @@
 {% block title %}Prezenčná listina – ZO {{ zo.mesto }} – {{ nazov_zvazu }}{% endblock %}
 {% block content %}
   <div class="netlacit">
-    {% if moze_menit or je_spravca or (prihlaseny_clen and prihlaseny_clen.rola == 'vedenie') %}<a class="spat" href="{{ url_for('evidencia.zo', slug=zo.slug) }}">&larr; Členovia ZO {{ zo.mesto }}</a>
-    {% else %}<a class="spat" href="{{ url_for('ucet.moje_konto') }}">&larr; Moje konto</a>{% endif %}
+    {% set slug_zo, aktivna = zo.slug, 'prezencna' %}{% include "evidencia/_zo_zalozky.html" %}
+    {% if not zo_hlavicka(zo.slug) %}<a class="spat" href="{{ url_for('ucet.moje_konto') }}">&larr; Moje konto</a>{% endif %}
     <h1 class="nadpis">Prezenčná listina – ZO {{ zo.mesto }}</h1>
     {% if ulozene %}
       <details class="panel volby-ulozene" open>

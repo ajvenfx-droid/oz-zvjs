@@ -533,6 +533,21 @@ def vyzaduj(menit=False):
     return dekorator
 
 
+@bp.app_template_global()
+def zo_hlavicka(slug):
+    """Údaje pre hlavičku ZO so záložkami; None, ak prihlásený nemá prístup na stránku ZO."""
+    p = pristup(slug)
+    if p is None:
+        return None
+    zo = get_db().execute("SELECT slug, mesto, nazov FROM zakladna_organizacia WHERE slug = ?", (slug,)).fetchone()
+    if zo is None:
+        return None
+    clen = g.get("clen")
+    zmeny = get_db().execute("SELECT COUNT(*) FROM (SELECT id FROM evidencia_zmena WHERE zo_slug = ? LIMIT 30)",
+                             (slug,)).fetchone()[0]
+    return {"zo": zo, "menit": p == "menit", "vedenie": bool(clen and clen["rola"] == "vedenie"), "zmeny": zmeny}
+
+
 @bp.app_context_processor
 def inject_pristup():
     return {"moze_menit": g.get("moze_menit", False), "je_spravca": bool(je_spravca())}
