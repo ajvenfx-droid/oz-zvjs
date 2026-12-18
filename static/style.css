@@ -855,7 +855,7 @@ input[type="password"]::-ms-reveal { display: none; }
 .zo-bok .zo-odkazy { width: 100%; }
 @media (min-width: 1000px) {
   .zo-bok .tlacidlo[aria-current] { box-shadow: inset 6px 0 0 rgba(0, 0, 0, 0.35); }
-  .zo-bok .zo-bok__tlacidla .zo-odkazy { margin: 10px 0 6px 0; padding-top: 0; border-top: 0; border-left: 2px solid #e5dcc3; padding-left: 8px; width: auto; }
+  .zo-bok .zo-bok__tlacidla .zo-odkazy { margin: -2px 0 6px 14px; padding-top: 0; border-top: 0; border-left: 2px solid #e5dcc3; padding-left: 8px; width: auto; }
 }
 /* nastavenia nad prehľadmi (Evidencia pohybu, Výročia, Odmeny, Prezenčná listina): polia a tlačidlá rovnako vysoké v jednom rade */
 input[type="number"] { font: inherit; padding: 8px 10px; border: 1px solid #c9c2ad; border-radius: 6px; background: #fff; }
@@ -886,3 +886,6 @@ input[type="number"] { font: inherit; padding: 8px 10px; border: 1px solid #c9c2
 .okno-zmazat .pole__nazov { display: block; margin-bottom: 4px; }
 .zo-odkazy__nadpis { font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.05em; color: #8a7d55; padding: 2px 4px 4px; }
 .zo-odkazy:not(:has(a:not(.zo-skryte))) { display: none; }
+/* podzáložky Zoznamu členov pri inej záložke: ostanú na mieste, len tlmené */
+.zo-odkazy--tlmene { opacity: 0.5; }
+.zo-odkazy--tlmene:hover { opacity: 1; }
