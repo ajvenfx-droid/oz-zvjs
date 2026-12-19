@@ -119,7 +119,7 @@
     <table class="sumar__tabulka sumar__suhrn">
       <tr><th>Dĺžka členstva</th>{% if sposob != 'pevne' %}<th class="cislo">%</th>{% endif %}<th class="cislo">Suma na člena</th><th class="cislo">Členov</th><th class="cislo">Spolu</th></tr>
       {% for p in suhrn %}
-        <tr><td>{{ roky_text(p.od, p.do) }}</td>{% if sposob != 'pevne' %}<td class="cislo">{{ ('%g'|format(p.percento)).replace('.', ',') }} %</td>{% endif %}
+        <tr class="odmeny-pasmo" data-pasmo="{{ loop.index0 }}" title="Zobraziť len členov s dĺžkou členstva {{ roky_text(p.od, p.do) }}"><td><a href="#odmeny-clenovia">{{ roky_text(p.od, p.do) }}</a></td>{% if sposob != 'pevne' %}<td class="cislo">{{ ('%g'|format(p.percento)).replace('.', ',') }} %</td>{% endif %}
           <td class="cislo">{{ eur(p.na_clena) }}</td><td class="cislo">{{ p.pocet }}</td><td class="cislo">{{ eur(p.suma) }}</td></tr>
       {% endfor %}
       <tr class="sumar__prva"><td colspan="{{ 2 if sposob == 'pevne' else 3 }}">Spolu</td><td class="cislo">{{ suhrn|sum(attribute='pocet') }}</td><td class="cislo">{{ eur(spolu) }}</td></tr>
@@ -127,11 +127,12 @@
     </table>
     {% if bez_vstupu %}<p class="varovanie">Bez dátumu vstupu, nedá sa vypočítať ({{ bez_vstupu|length }}): {% for c in bez_vstupu %}{{ c.meno }}{{ ', ' if not loop.last }}{% endfor %}</p>{% endif %}
 
-    <h2 class="sumar__podnadpis">Členovia</h2>
+    {% macro pasmo_clena(c) %}{% set ns = namespace(i=-1) %}{% for p in suhrn %}{% if c.roky >= p.od and (p.do is none or c.roky < p.do) %}{% set ns.i = loop.index0 %}{% endif %}{% endfor %}{{ ns.i }}{% endmacro %}
+    <h2 class="sumar__podnadpis" id="odmeny-clenovia">Členovia<span class="odmeny-filter" hidden>: <span class="odmeny-filter__nazov"></span> <button type="button" class="odkaz-tlacidlo netlacit" onclick="filtrujPasmo(null)">zobraziť všetkých</button></span></h2>
     <table class="sumar__tabulka">
       <tr><th>#</th><th>Meno</th><th>Ident. číslo</th>{% if not zo %}<th>ZO</th>{% endif %}<th>Vstup</th><th class="cislo">Členstvo</th>{% if sposob != 'pevne' %}<th class="cislo">%</th>{% endif %}<th class="cislo">Suma</th></tr>
       {% for c in zoznam if c.roky is not none %}
-        <tr><td>{{ loop.index }}</td><td>{{ (c.titul ~ ' ') if c.titul }}{{ c.meno }}{{ (', ' ~ c.titul_za) if c.titul_za }}</td><td>{{ c.cislo }}</td>
+        <tr data-pasmo="{{ pasmo_clena(c) }}" data-suma="{{ c.suma or 0 }}"><td class="odmeny-poradie">{{ loop.index }}</td><td>{{ (c.titul ~ ' ') if c.titul }}{{ c.meno }}{{ (', ' ~ c.titul_za) if c.titul_za }}</td><td>{{ c.cislo }}</td>
           {% if not zo %}<td>{{ c.mesto }}</td>{% endif %}<td>{{ c.vstup.strftime('%d.%m.%Y') }}</td>
           <td class="cislo" style="white-space:nowrap">{{ c.clenstvo }}</td>{% if sposob != 'pevne' %}<td class="cislo">{{ ('%g'|format(c.percento)).replace('.', ',') }} %</td>{% endif %}
           <td class="cislo">{{ eur(c.suma) }}</td></tr>
@@ -141,16 +142,16 @@
     {# zoznam na podpis: tlačí sa len cez „Vytlačiť zoznam na podpis“ #}
     <div class="odmeny-podpisy">
       <h1 class="sumar__nadpis">Odmeny podľa dĺžky členstva{% if zo %} – ZO {{ zo.mesto }}{% endif %}</h1>
-      <p class="sumar__info">Potvrdenie o prevzatí odmeny · dĺžka členstva k {{ datum_text }}</p>
+      <p class="sumar__info">Potvrdenie o prevzatí odmeny<span class="odmeny-filter__tlac"></span> · dĺžka členstva k {{ datum_text }}</p>
       <table class="odmeny-podpisy__tabulka">
         <thead><tr><th>#</th><th>Meno</th><th>Ident. číslo</th>{% if not zo %}<th>ZO</th>{% endif %}<th>Členstvo</th><th class="cislo">Suma</th><th>Dátum prevzatia</th><th>Podpis</th></tr></thead>
         <tbody>
         {% for c in zoznam if c.roky is not none and c.suma %}
-          <tr><td>{{ loop.index }}</td><td>{{ (c.titul ~ ' ') if c.titul }}{{ c.meno }}{{ (', ' ~ c.titul_za) if c.titul_za }}</td><td>{{ c.cislo }}</td>
+          <tr data-pasmo="{{ pasmo_clena(c) }}" data-suma="{{ c.suma or 0 }}"><td class="odmeny-poradie">{{ loop.index }}</td><td>{{ (c.titul ~ ' ') if c.titul }}{{ c.meno }}{{ (', ' ~ c.titul_za) if c.titul_za }}</td><td>{{ c.cislo }}</td>
             {% if not zo %}<td>{{ c.mesto }}</td>{% endif %}<td>{{ c.clenstvo }}</td><td class="cislo">{{ eur(c.suma) }}</td><td class="odmeny-podpisy__prazdne"></td><td class="odmeny-podpisy__prazdne odmeny-podpisy__podpis"></td></tr>
         {% endfor %}
         </tbody>
-        <tfoot><tr><td colspan="{{ 5 if zo else 6 }}"><strong>Spolu</strong></td><td class="cislo"><strong>{{ eur(spolu) }}</strong></td><td colspan="2"></td></tr></tfoot>
+        <tfoot><tr><td colspan="{{ 5 if zo else 6 }}"><strong>Spolu</strong></td><td class="cislo"><strong class="odmeny-podpisy__spolu">{{ eur(spolu) }}</strong></td><td colspan="2"></td></tr></tfoot>
       </table>
     </div>
   </div>
@@ -160,6 +161,35 @@
       window.print();
       setTimeout(function () { document.documentElement.classList.remove('tlac-podpisy'); }, 500);
     }
+    // kliknutie na riadok súhrnu (napr. „10 až 15 rokov“) zobrazí len členov z toho pásma; opätovné kliknutie zobrazí všetkých
+    var spoluVsetci = document.querySelector('.odmeny-podpisy__spolu') ? document.querySelector('.odmeny-podpisy__spolu').textContent : '';
+    function filtrujPasmo(i) {
+      var riadky = document.querySelectorAll('.odmeny-pasmo');
+      riadky.forEach(function (r) { r.classList.toggle('odmeny-pasmo--vybrane', i !== null && r.dataset.pasmo === String(i)); });
+      document.querySelectorAll('.sumar table tr[data-pasmo]:not(.odmeny-pasmo)').forEach(function (r) {
+        r.hidden = i !== null && r.dataset.pasmo !== String(i);
+      });
+      document.querySelectorAll('.sumar table').forEach(function (t) {
+        var n = 0, sum = 0;
+        t.querySelectorAll('tr[data-pasmo]:not(.odmeny-pasmo)').forEach(function (r) {
+          if (r.hidden) return; n++; sum += parseFloat(r.dataset.suma) || 0;
+          var c = r.querySelector('.odmeny-poradie'); if (c) c.textContent = n;
+        });
+        var s = t.querySelector('.odmeny-podpisy__spolu');
+        if (s) s.textContent = i === null ? spoluVsetci : sum.toLocaleString('sk-SK', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' €';
+      });
+      var f = document.querySelector('.odmeny-filter'), nazov = '';
+      if (i !== null) { var r = document.querySelector('.odmeny-pasmo[data-pasmo="' + i + '"] a'); nazov = r ? r.textContent : ''; }
+      if (f) { f.hidden = i === null; f.querySelector('.odmeny-filter__nazov').textContent = nazov; }
+      var tl = document.querySelector('.odmeny-filter__tlac'); if (tl) tl.textContent = nazov ? ' · ' + nazov : '';
+    }
+    document.querySelectorAll('.odmeny-pasmo').forEach(function (r) {
+      r.addEventListener('click', function (e) {
+        e.preventDefault();
+        filtrujPasmo(r.classList.contains('odmeny-pasmo--vybrane') ? null : r.dataset.pasmo);
+        document.getElementById('odmeny-clenovia').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      });
+    });
     window.addEventListener('afterprint', function () { document.documentElement.classList.remove('tlac-podpisy'); });
   </script>
   {% endif %}

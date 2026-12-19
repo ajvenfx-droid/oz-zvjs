@@ -931,3 +931,11 @@ input[type="number"] { font: inherit; padding: 8px 10px; border: 1px solid #c9c2
   html.tlac-podpisy .odmeny-podpisy { display: block; }
   html.tlac-podpisy .odmeny-podpisy__tabulka th { background: #eee !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 }
+/* Odmeny: výber pásma v súhrne filtruje zoznam členov */
+.odmeny-pasmo { cursor: pointer; }
+.odmeny-pasmo a { color: var(--zlata-tmava); }
+.odmeny-pasmo:hover td { background: #f6f0dc; }
+.odmeny-pasmo--vybrane td { background: #efe3b8; font-weight: 600; }
+.odmeny-filter { font-weight: 400; font-size: 1rem; }
+.odmeny-filter__nazov { font-weight: 600; }
+#odmeny-clenovia { scroll-margin-top: calc(var(--zo-hore, 0px) + 16px); }
