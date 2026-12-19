@@ -955,3 +955,10 @@ input[type="number"] { font: inherit; padding: 8px 10px; border: 1px solid #c9c2
   background: #fff; border: 1px solid var(--zlata-tmava); border-radius: 4px; cursor: pointer; }
 .odmeny-pasmo__tlac:hover { background: var(--zlata-tmava); color: #fff; }
 @media print { .odmeny-pasmo__tlac { display: none !important; } }
+/* Tlač: bez hlavičky a päty prehliadača (dátum, názov stránky, odkaz, číslo strany).
+   Keď stránka určí obsah okrajov strany (@page margin boxes, Chrome 131+), prehliadač svoje hlavičky a päty nepridá. */
+@page {
+  margin: 12mm;
+  @top-left { content: ""; } @top-center { content: ""; } @top-right { content: ""; }
+  @bottom-left { content: ""; } @bottom-center { content: ""; } @bottom-right { content: ""; }
+}
