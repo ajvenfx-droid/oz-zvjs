@@ -916,3 +916,18 @@ input[type="number"] { font: inherit; padding: 8px 10px; border: 1px solid #c9c2
 .odmeny-form > .pole, .odmeny-form > .prezencna-siroke { flex: none; min-width: 0; }
 .odmeny-form > .pole > input[name="suma"], .odmeny-form > .pole > input[name="datum"] { width: 240px; }
 .odmeny-pasma__viac span { display: inline-block; min-width: 150px; font-weight: 600; color: var(--zlata-tmava); }
+/* Odmeny: zoznam na podpis (dátum prevzatia a podpis), tlačí sa len samostatne */
+.odmeny-podpisy { display: none; }
+.odmeny-podpisy__tabulka { width: 100%; border-collapse: collapse; color: #000; }
+.odmeny-podpisy__tabulka th, .odmeny-podpisy__tabulka td { border: 1px solid #000; padding: 4px 6px; font-size: 10pt; text-align: left; }
+.odmeny-podpisy__tabulka td { height: 30px; }
+.odmeny-podpisy__tabulka .cislo { text-align: right; white-space: nowrap; }
+.odmeny-podpisy__tabulka td.odmeny-podpisy__prazdne { width: 18%; }
+.odmeny-podpisy__tabulka td.odmeny-podpisy__podpis { width: 22%; }
+.odmeny-podpisy__tabulka thead { display: table-header-group; }
+.odmeny-podpisy__tabulka tr { page-break-inside: avoid; }
+@media print {
+  html.tlac-podpisy .sumar > *:not(.odmeny-podpisy) { display: none !important; }
+  html.tlac-podpisy .odmeny-podpisy { display: block; }
+  html.tlac-podpisy .odmeny-podpisy__tabulka th { background: #eee !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}
