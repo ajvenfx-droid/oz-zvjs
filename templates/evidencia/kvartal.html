@@ -1,10 +1,10 @@
 {% extends "base.html" %}
-{% block title %}Evidencia pohybu – {{ q }}. kvartál {{ rok }} – {{ nazov_zvazu }}{% endblock %}
+{% block title %}Kvartálne zmeny – {{ q }}. kvartál {{ rok }} – {{ nazov_zvazu }}{% endblock %}
 {% macro meno(c) %}{{ (c.titul ~ ' ') if c.titul }}{{ c.meno }}{{ (', ' ~ c.titul_za) if c.titul_za }}{% endmacro %}
 {% block content %}
   {% if zo %}{% set slug_zo, aktivna = zo.slug, 'kvartal' %}{% include "evidencia/_zo_zalozky.html" %}{% endif %}
   <div class="netlacit">
-    {% if zo %}<h1 class="nadpis">Evidencia pohybu</h1>
+    {% if zo %}<h1 class="nadpis">Kvartálne zmeny</h1>
     {% else %}<a class="spat" href="{{ url_for('evidencia.prehlad') }}">&larr; Evidencia členov</a>{% endif %}
     <form method="get" class="formular prezencna-nastavenie">
       <label class="pole"><span class="pole__nazov">Rok</span>
@@ -19,7 +19,7 @@
     <p class="info">Prijatí podľa dátumu vstupu do poistenia. Odídení podľa dátumu výstupu z poistenia, a ak nie je vyplnený, podľa dňa presunu do archívu odídených.</p>
   </div>
   <div class="sumar">
-    <h1 class="sumar__nadpis">Evidencia pohybu členov – {{ q }}. kvartál {{ rok }}{% if zo %} – ZO {{ zo.mesto }}{% endif %}</h1>
+    <h1 class="sumar__nadpis">Kvartálne zmeny členov – {{ q }}. kvartál {{ rok }}{% if zo %} – ZO {{ zo.mesto }}{% endif %}</h1>
     <p class="sumar__info">Obdobie {{ od.strftime('%d.%m.%Y') }} – {{ do.strftime('%d.%m.%Y') }} ·
       prijatých: <strong>{{ prijati|length }}</strong> · odídených: <strong>{{ odidi|length }}</strong> ·
       rozdiel: <strong>{{ '%+d'|format(prijati|length - odidi|length) }}</strong></p>
