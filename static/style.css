@@ -927,7 +927,7 @@ input[type="number"] { font: inherit; padding: 8px 10px; border: 1px solid #c9c2
 .odmeny-podpisy__tabulka thead { display: table-header-group; }
 .odmeny-podpisy__tabulka tr { page-break-inside: avoid; }
 @media print {
-  html.tlac-podpisy .sumar > *:not(.odmeny-podpisy) { display: none !important; }
+  html.tlac-podpisy .sumar > #odmeny-clenovia, html.tlac-podpisy .sumar > table:not(.sumar__suhrn) { display: none !important; }
   html.tlac-podpisy .odmeny-podpisy { display: block; }
   html.tlac-podpisy .odmeny-podpisy__tabulka th { background: #eee !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 }
@@ -939,3 +939,4 @@ input[type="number"] { font: inherit; padding: 8px 10px; border: 1px solid #c9c2
 .odmeny-filter { font-weight: 400; font-size: 1rem; }
 .odmeny-filter__nazov { font-weight: 600; }
 #odmeny-clenovia { scroll-margin-top: calc(var(--zo-hore, 0px) + 16px); }
+@media print { .odmeny-pasmo a { color: inherit; text-decoration: none; } }

@@ -141,8 +141,7 @@
 
     {# zoznam na podpis: tlačí sa len cez „Vytlačiť zoznam na podpis“ #}
     <div class="odmeny-podpisy">
-      <h1 class="sumar__nadpis">Odmeny podľa dĺžky členstva{% if zo %} – ZO {{ zo.mesto }}{% endif %}</h1>
-      <p class="sumar__info">Potvrdenie o prevzatí odmeny<span class="odmeny-filter__tlac"></span> · dĺžka členstva k {{ datum_text }}</p>
+      <h2 class="sumar__podnadpis">Potvrdenie o prevzatí odmeny<span class="odmeny-filter__tlac"></span></h2>
       <table class="odmeny-podpisy__tabulka">
         <thead><tr><th>#</th><th>Meno</th><th>Ident. číslo</th>{% if not zo %}<th>ZO</th>{% endif %}<th>Členstvo</th><th class="cislo">Suma</th><th>Dátum prevzatia</th><th>Podpis</th></tr></thead>
         <tbody>
