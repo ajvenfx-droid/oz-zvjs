@@ -911,3 +911,7 @@ input[type="number"] { font: inherit; padding: 8px 10px; border: 1px solid #c9c2
 .prezencna-nastavenie .odmeny-pasma input { width: 90px; height: 38px; }
 .odmeny-pasma__j { color: #6b6b6b; font-size: 0.9rem; }
 .odmeny-pasma button.odkaz-tlacidlo { color: #a12a1f; text-decoration: none; font-size: 1rem; }
+/* Odmeny: polia pod sebou (spôsob → suma → dátum → pásma → tlačidlá) */
+.prezencna-nastavenie.odmeny-form { flex-direction: column; align-items: flex-start; flex-wrap: nowrap; }
+.odmeny-form > .pole, .odmeny-form > .prezencna-siroke { flex: none; min-width: 0; }
+.odmeny-form > .pole > input[name="suma"], .odmeny-form > .pole > input[name="datum"] { width: 240px; }
