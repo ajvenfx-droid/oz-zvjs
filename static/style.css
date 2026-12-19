@@ -977,3 +977,10 @@ input[type="number"] { font: inherit; padding: 8px 10px; border: 1px solid #c9c2
 .odmeny-pasmo__tlac { margin-left: 0; padding: 1px 8px; font-size: 1rem; line-height: 1.3; }
 /* riadok Spolu len raz na konci zoznamu, nie na konci každej strany */
 .odmeny-podpisy__tabulka tfoot { display: table-row-group; }
+/* hlavička ZO: adresa pod názvom, úprava názvu a adresy */
+.zo-hlava__nazov { margin-bottom: 0; }
+.zo-hlava__adresa { margin-top: 2px; }
+.zo-hlava__chyba { color: #9a9a9a; border-bottom: 1px dotted #9a9a9a; padding-right: 4em; }
+.zo-hlava__upravit { margin-left: 10px; font-style: normal; font-size: 0.85rem; color: var(--zlata-tmava); }
+.zo-hlava-okno { width: min(640px, 92vw); }
+.zo-hlava-okno textarea, .zo-hlava-okno input[type=text] { width: 100%; }

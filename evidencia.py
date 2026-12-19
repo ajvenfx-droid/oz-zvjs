@@ -551,7 +551,33 @@ def zo_hlavicka(slug):
     clen = g.get("clen")
     zmeny = get_db().execute("SELECT COUNT(*) FROM (SELECT id FROM evidencia_zmena WHERE zo_slug = ? LIMIT 30)",
                              (slug,)).fetchone()[0]
-    return {"zo": zo, "menit": p == "menit", "vedenie": bool(clen and clen["rola"] == "vedenie"), "zmeny": zmeny}
+    return {"zo": zo, "menit": p == "menit", "vedenie": bool(clen and clen["rola"] == "vedenie"), "zmeny": zmeny,
+            "adresa": adresa_zo(slug)}
+
+
+def adresa_zo(slug):
+    """Adresa ZO do hlavičky (nastavenie „adresa_zo:<slug>“; prázdna, ak nie je zadaná)."""
+    from anketa import nastavenie
+    adresa = nastavenie(get_db(), "adresa_zo:" + slug)
+    return ADRESY_ZO.get(slug, "") if adresa is None else adresa
+
+
+@bp.route("/<slug>/hlavicka", methods=["POST"])
+@vyzaduj(menit=True)
+def zo_hlavicka_uloz(slug):
+    """Uloženie úplného názvu a adresy ZO (predseda / kto môže meniť evidenciu ZO)."""
+    from anketa import nastav
+    db = get_db()
+    if db.execute("SELECT 1 FROM zakladna_organizacia WHERE slug = ?", (slug,)).fetchone() is None:
+        abort(404)
+    nazov = re.sub(r"\s+", " ", request.form.get("nazov", "")).strip()[:300]
+    if nazov:
+        db.execute("UPDATE zakladna_organizacia SET nazov = ? WHERE slug = ?", (nazov, slug))
+    nastav(db, "adresa_zo:" + slug, re.sub(r"\s+", " ", request.form.get("adresa", "")).strip()[:200])
+    db.commit()
+    flash("Názov a adresa ZO boli uložené.")
+    spat = request.form.get("spat", "")
+    return redirect(spat if spat.startswith("/") and not spat.startswith("//") else url_for("evidencia.zo", slug=slug))
 
 
 ADRESY_ZO = {"banska-bystrica": "Komenského 7, priečinok 165, 975 28 Banská Bystrica"}
@@ -589,11 +615,7 @@ def hlavicka_dokumentu(zo):
     """Hlavička tlačených dokumentov ZO (logo, názov ZO, adresa)."""
     if not zo:
         return None
-    from anketa import nastavenie
-    adresa = nastavenie(get_db(), "adresa_zo:" + zo["slug"])
-    if adresa is None:
-        adresa = ADRESY_ZO.get(zo["slug"], "")
-    return {"riadky": nazov_zo_riadky(zo["nazov"], zo["mesto"]), "adresa": adresa}
+    return {"riadky": nazov_zo_riadky(zo["nazov"], zo["mesto"]), "adresa": adresa_zo(zo["slug"])}
 
 
 @bp.app_context_processor
@@ -1969,8 +1991,6 @@ def _odmeny(slugy, zo=None):
             nastav(db, kluc, request.form.get("pasma", "").strip())
         if request.form.get("pasma_eur") is not None:
             nastav(db, kluc_eur, request.form.get("pasma_eur", "").strip())
-        if zo and request.form.get("adresa_zo") is not None:
-            nastav(db, "adresa_zo:" + zo["slug"], request.form.get("adresa_zo", "").strip()[:200])
         db.commit()
         flash("Nastavenie odmien podľa rokov členstva bolo uložené.")
         return redirect(request.full_path)

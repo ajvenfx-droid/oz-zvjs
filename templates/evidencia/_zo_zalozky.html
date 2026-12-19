@@ -13,7 +13,26 @@
 <div class="netlacit zo-hlava">
   {% if je_spravca or h.vedenie %}<a class="spat" href="{{ url_for('evidencia.prehlad') }}">&larr; Evidencia členov</a>{% endif %}
   <h1 class="nadpis">Členovia ZO {{ h.zo.mesto }}</h1>
-  <p class="info">{{ h.zo.nazov }}{% if not h.menit %} · len prezeranie{% endif %}</p>
+  <p class="info zo-hlava__nazov">{{ h.zo.nazov }}{% if not h.menit %} · len prezeranie{% endif %}</p>
+  <p class="info zo-hlava__adresa">{% if h.adresa %}{{ h.adresa }}{% else %}<span class="zo-hlava__chyba">adresa</span>{% endif %}
+    {% if h.menit %}<button type="button" class="odkaz-tlacidlo zo-hlava__upravit" onclick="document.getElementById('zo-hlava-okno').showModal()">{% if h.adresa %}upraviť názov a adresu{% else %}vložiť adresu{% endif %}</button>{% endif %}</p>
+  {% if h.menit %}
+  <dialog class="okno-zmazat zo-hlava-okno" id="zo-hlava-okno">
+    <form method="post" action="{{ url_for('evidencia.zo_hlavicka_uloz', slug=slug_zo) }}" class="formular">
+      <input type="hidden" name="spat" value="{{ request.full_path }}">
+      <h2>Názov a adresa ZO</h2>
+      <label class="pole"><span class="pole__nazov">Úplný názov ZO</span>
+        <textarea name="nazov" rows="3" required maxlength="300">{{ h.zo.nazov }}</textarea></label>
+      <label class="pole"><span class="pole__nazov">Adresa</span>
+        <input type="text" name="adresa" value="{{ h.adresa }}" maxlength="200" placeholder="ulica, PSČ, mesto"></label>
+      <p class="info">Názov a adresa sa zobrazujú tu v hlavičke a v hlavičke tlačených zoznamov (napr. zoznam na podpis pri odmenách).</p>
+      <div class="akcie">
+        <button type="submit" class="tlacidlo">Uložiť</button>
+        <button type="button" class="tlacidlo tlacidlo--sekundarne" onclick="this.closest('dialog').close()">Zrušiť</button>
+      </div>
+    </form>
+  </dialog>
+  {% endif %}
 </div>
 {# záložky v ľavom stĺpci (na úzkej obrazovke nad obsahom), obsah stránky je vpravo #}
 <nav class="netlacit zo-bok" aria-label="Záložky ZO">
