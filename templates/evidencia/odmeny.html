@@ -17,6 +17,9 @@
         <input type="text" name="suma" value="{{ ('%g'|format(suma)).replace('.', ',') if suma and sposob != 'pevne' else '' }}" inputmode="decimal" required placeholder="napr. 14 800"></label>
       <label class="pole"><span class="pole__nazov">Dĺžka členstva k dátumu</span>
         <input type="date" name="datum" value="{{ datum }}"></label>
+      {% if zo %}{% set hl0 = hlavicka_dokumentu(zo) %}
+      <label class="pole prezencna-siroke"><span class="pole__nazov">Adresa ZO v hlavičke zoznamu na podpis</span>
+        <input type="text" name="adresa_zo" value="{{ hl0.adresa }}" maxlength="200" placeholder="ulica, PSČ, mesto"></label>{% endif %}
       <label class="pole prezencna-siroke" data-sposob="percenta"><span class="pole__nazov">Percentá podľa rokov členstva</span>
         <textarea name="pasma" rows="4" data-tabulka="Percento" data-jednotka="%">{{ pasma_text }}</textarea></label>
       <label class="pole prezencna-siroke" data-sposob="pevne"><span class="pole__nazov">Suma podľa rokov členstva</span>
@@ -109,6 +112,16 @@
 
   {% if vypocitane %}
   <div class="sumar">
+    {% set hl = hlavicka_dokumentu(zo) %}
+    {% if hl %}
+    <div class="tlac-hlavicka">
+      <img src="{{ url_for('static', filename='logo.png') }}" alt="" class="tlac-hlavicka__logo">
+      <div class="tlac-hlavicka__text">
+        {% for r in hl.riadky %}<div class="tlac-hlavicka__nazov">{{ r }}</div>{% endfor %}
+        {% if hl.adresa %}<div class="tlac-hlavicka__adresa">{{ hl.adresa }}</div>{% endif %}
+      </div>
+    </div>
+    {% endif %}
     <h1 class="sumar__nadpis">Odmeny podľa dĺžky členstva{% if zo %} – ZO {{ zo.mesto }}{% endif %}</h1>
     {% if sposob == 'pevne' %}
     <p class="sumar__info">Pevná suma podľa rokov členstva · spolu na vyplatenie: <strong>{{ eur(spolu) }}</strong> · dĺžka členstva k {{ datum_text }}</p>

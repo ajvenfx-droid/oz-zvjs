@@ -962,3 +962,13 @@ input[type="number"] { font: inherit; padding: 8px 10px; border: 1px solid #c9c2
   @top-left { content: ""; } @top-center { content: ""; } @top-right { content: ""; }
   @bottom-left { content: ""; } @bottom-center { content: ""; } @bottom-right { content: ""; }
 }
+/* hlavička tlačeného dokumentu ZO (logo, názov ZO, adresa) – len v zozname na podpis */
+.tlac-hlavicka { display: none; }
+@media print {
+  html.tlac-podpisy .tlac-hlavicka { display: flex; align-items: center; gap: 6mm; padding-bottom: 3mm; margin-bottom: 5mm;
+    border-bottom: 1px solid #000; color: #000; }
+  .tlac-hlavicka__logo { width: 16mm; height: auto; flex: none; }
+  .tlac-hlavicka__text { flex: 1; text-align: center; padding-right: 16mm; }
+  .tlac-hlavicka__nazov { color: #555; font-size: 10.5pt; line-height: 1.35; }
+  .tlac-hlavicka__adresa { color: #000; font-size: 12pt; margin-top: 2mm; }
+}
