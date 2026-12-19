@@ -892,3 +892,10 @@ input[type="number"] { font: inherit; padding: 8px 10px; border: 1px solid #c9c2
 /* podzáložky Zoznamu členov v ľavom menu: farba ako vybraná podzáložka (nie modré odkazy) */
 .zo-bok .zo-odkazy a { color: var(--zlata-tmava); text-decoration: none; }
 .zo-bok .zo-odkazy a:hover { text-decoration: underline; }
+/* zoznam členov ZO: kompaktné riadky a stĺpce, aby sa vedľa seba zmestilo čo najviac údajov */
+.zo-zoznam .tabulka--evidencia { font-size: 0.78rem; margin-top: 6px; }
+.zo-zoznam .tabulka--evidencia th, .zo-zoznam .tabulka--evidencia td { padding: 3px 5px; line-height: 1.25; }
+.zo-zoznam .tabulka--evidencia th { min-width: 0; max-width: 90px; font-size: 0.72rem; }
+@media (min-width: 1000px) {
+  main.obsah:has(> .zo-bok) { max-width: 1800px; }
+}
