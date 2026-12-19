@@ -220,7 +220,7 @@
     function ukazCast(id) {
       ['zoznam', 'struktura', 'zmeny'].forEach(function (i) { var c = document.getElementById(i); if (c) nastavOtvorenu(c, i === id); });
       // Zmeny údajov sú podzáložka Zoznamu členov → Zoznam členov ostane zvýraznený
-      document.querySelectorAll('.zo-zalozka, .zo-odkazy [data-cast]').forEach(function (a) {
+      document.querySelectorAll('.zo-zalozka, .zo-odkazy--zoznam [data-cast]').forEach(function (a) {
         var hl = a.classList.contains('zo-zalozka') && id === 'zmeny' ? 'zoznam' : id;
         if (a.dataset.cast === hl) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current');
       });
@@ -235,8 +235,8 @@
       // opätovné kliknutie na otvorený Zoznam členov zbalí / rozbalí jeho podzáložky (zoznam vpravo ostane)
       if (id === 'zoznam' && c.open && !document.querySelector('.karta-clena')
           && document.querySelector('.zo-zalozka[data-cast=zoznam][aria-current]')
-          && !document.querySelector('.zo-odkazy [data-cast=zmeny][aria-current]')) {
-        document.querySelectorAll('.zo-bok .zo-odkazy').forEach(function (d) { d.classList.toggle('zo-odkazy--tlmene'); });
+          && !document.querySelector('.zo-odkazy--zoznam [data-cast=zmeny][aria-current]')) {
+        document.querySelectorAll('.zo-bok .zo-odkazy--zoznam').forEach(function (d) { d.classList.toggle('zo-odkazy--tlmene'); });
         return false;
       }
       ukazCast(id);  // ľavé menu ostane na mieste, obsah vpravo sa ukáže od vrchu
@@ -249,7 +249,7 @@
     if (document.getElementById('zoznam').open) ukazCast('zoznam');
     // odkazy Archív / Evidencia pohybu / Zmeny údajov od členov sú viditeľné len pri otvorenom Zozname členov
     function ukazOdkazy(ano) {
-      document.querySelectorAll('.zo-bok .zo-odkazy').forEach(function (d) { d.classList.toggle('zo-odkazy--tlmene', !ano); });
+      document.querySelectorAll('.zo-bok .zo-odkazy--zoznam').forEach(function (d) { d.classList.toggle('zo-odkazy--tlmene', !ano); });
     }
     // aj pri karte člena (vybraný cez hľadanie) patrí stránka pod Zoznam členov → podzáložky ostanú viditeľné
     if (document.getElementById('zoznam').open) ukazOdkazy(true);
