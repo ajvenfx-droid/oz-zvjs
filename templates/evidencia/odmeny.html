@@ -138,10 +138,13 @@
 
     {% macro pasmo_clena(c) %}{% set ns = namespace(i=-1) %}{% for p in suhrn %}{% if c.roky >= p.od and (p.do is none or c.roky < p.do) %}{% set ns.i = loop.index0 %}{% endif %}{% endfor %}{{ ns.i }}{% endmacro %}
     <h2 class="sumar__podnadpis" id="odmeny-clenovia">Členovia<span class="odmeny-filter" hidden>: <span class="odmeny-filter__nazov"></span> <button type="button" class="odkaz-tlacidlo netlacit" onclick="filtrujPasmo(null)">zobraziť všetkých</button></span></h2>
+    <p class="odmeny-zoradenie netlacit">Zoradiť:
+      <label><input type="radio" name="zoradenie" value="abc" checked onchange="zoradClenov(this.value)"> podľa priezviska</label>
+      <label><input type="radio" name="zoradenie" value="roky" onchange="zoradClenov(this.value)"> podľa dĺžky členstva (od najdlhšieho)</label></p>
     <table class="sumar__tabulka">
       <tr><th>#</th><th>Meno</th><th>Ident. číslo</th>{% if not zo %}<th>ZO</th>{% endif %}<th>Vstup</th><th class="cislo">Členstvo</th>{% if sposob != 'pevne' %}<th class="cislo">%</th>{% endif %}<th class="cislo">Suma</th></tr>
       {% for c in zoznam if c.roky is not none %}
-        <tr data-pasmo="{{ pasmo_clena(c) }}" data-suma="{{ c.suma or 0 }}"><td class="odmeny-poradie">{{ loop.index }}</td><td>{{ (c.titul ~ ' ') if c.titul }}{{ c.meno }}{{ (', ' ~ c.titul_za) if c.titul_za }}</td><td>{{ c.cislo }}</td>
+        <tr data-pasmo="{{ pasmo_clena(c) }}" data-suma="{{ c.suma or 0 }}" data-abc="{{ loop.index }}" data-roky="{{ c.roky }}"><td class="odmeny-poradie">{{ loop.index }}</td><td>{{ (c.titul ~ ' ') if c.titul }}{{ c.meno }}{{ (', ' ~ c.titul_za) if c.titul_za }}</td><td>{{ c.cislo }}</td>
           {% if not zo %}<td>{{ c.mesto }}</td>{% endif %}<td>{{ c.vstup.strftime('%d.%m.%Y') }}</td>
           <td class="cislo" style="white-space:nowrap">{{ c.clenstvo }}</td>{% if sposob != 'pevne' %}<td class="cislo">{{ ('%g'|format(c.percento)).replace('.', ',') }} %</td>{% endif %}
           <td class="cislo">{{ eur(c.suma) }}</td></tr>
@@ -155,7 +158,7 @@
         <thead><tr><th style="white-space:nowrap">Por. č.</th><th>Meno</th><th>Ident. číslo</th>{% if not zo %}<th>ZO</th>{% endif %}<th>Členstvo</th><th class="cislo">Suma</th><th class="odmeny-podpisy__prazdne">Dátum prevzatia</th><th class="odmeny-podpisy__prazdne odmeny-podpisy__podpis">Podpis</th></tr></thead>
         <tbody>
         {% for c in zoznam if c.roky is not none and c.suma %}
-          <tr data-pasmo="{{ pasmo_clena(c) }}" data-suma="{{ c.suma or 0 }}"><td class="odmeny-poradie">{{ loop.index }}</td><td>{{ (c.titul ~ ' ') if c.titul }}{{ c.meno }}{{ (', ' ~ c.titul_za) if c.titul_za }}</td><td>{{ c.cislo }}</td>
+          <tr data-pasmo="{{ pasmo_clena(c) }}" data-suma="{{ c.suma or 0 }}" data-abc="{{ loop.index }}" data-roky="{{ c.roky }}"><td class="odmeny-poradie">{{ loop.index }}</td><td>{{ (c.titul ~ ' ') if c.titul }}{{ c.meno }}{{ (', ' ~ c.titul_za) if c.titul_za }}</td><td>{{ c.cislo }}</td>
             {% if not zo %}<td>{{ c.mesto }}</td>{% endif %}<td>{{ c.clenstvo }}</td><td class="cislo">{{ eur(c.suma) }}</td><td class="odmeny-podpisy__prazdne"></td><td class="odmeny-podpisy__prazdne odmeny-podpisy__podpis"></td></tr>
         {% endfor %}
         </tbody>
@@ -174,6 +177,19 @@
         document.documentElement.classList.remove('tlac-podpisy');
         if (vsetci && bolo !== null) filtrujPasmo(bolo);
       }, 500);
+    }
+    // zoradenie zoznamu členov aj zoznamu na podpis: podľa priezviska alebo podľa dĺžky členstva
+    function zoradClenov(ako) {
+      document.querySelectorAll('.sumar table').forEach(function (t) {
+        var rows = Array.prototype.slice.call(t.querySelectorAll('tr[data-abc]'));
+        if (!rows.length) return;
+        var rodic = rows[0].parentNode;
+        rows.sort(function (a, b) {
+          if (ako === 'roky') { var d = parseFloat(b.dataset.roky) - parseFloat(a.dataset.roky); if (d) return d; }
+          return a.dataset.abc - b.dataset.abc;
+        }).forEach(function (r) { rodic.appendChild(r); });
+      });
+      filtrujPasmo(vybratePasmo);
     }
     // tlačidlo „Tlačiť“ pri pásme: zoznam na podpis len pre toto pásmo
     function tlacPasmo(i) {

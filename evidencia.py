@@ -494,10 +494,16 @@ def dlzka_clenstva(obdobia):
 
 
 def abecedne(text):
-    """Kľúč na zoradenie podľa slovenskej abecedy (diakritika až za základným písmenom)."""
+    """Kľúč na zoradenie podľa slovenskej abecedy: ä, č, ch, ô, š, ž sú samostatné písmená za a, c, h, o, s, z
+    (Čech až za všetkými na C, Chromek až za všetkými na H); ostatná diakritika (á, é, ď, ľ, ň, ť …) rozhoduje až pri zhode."""
     import unicodedata
-    zaklad = "".join(c for c in unicodedata.normalize("NFD", text.lower()) if not unicodedata.combining(c))
-    return (zaklad, text.lower())
+    t = (text or "").lower()
+    za = "\x7f"  # znak za všetkými písmenami a–z
+    t = t.replace("ch", "h" + za)
+    for p, z in (("ä", "a"), ("č", "c"), ("ô", "o"), ("ř", "r"), ("š", "s"), ("ž", "z")):
+        t = t.replace(p, z + za)
+    zaklad = "".join(c for c in unicodedata.normalize("NFD", t) if not unicodedata.combining(c))
+    return (zaklad, (text or "").lower())
 
 
 # --- prístup ------------------------------------------------------------------
