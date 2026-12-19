@@ -27,9 +27,9 @@
         {% if vypocitane %}<button type="button" class="tlacidlo tlacidlo--sekundarne" onclick="window.print()">Vytlačiť / PDF</button>{% endif %}
       </div>
     </form>
-    <p class="info" data-sposob="pevne">Každý člen dostane sumu podľa toho, koľko rokov je členom. Napríklad riadky od 0 rokov 0 €, od 3 rokov 50 €, od 5 rokov 80 € znamenajú: do 3 rokov 0 €, od 3 do 5 rokov 50 €, od 5 rokov 80 €.
+    <p class="info" data-sposob="pevne">Každý člen dostane sumu podľa toho, koľko rokov je členom. Napríklad riadky do 3 rokov 0 €, do 5 rokov 50 € a posledný riadok „a viac rokov“ 80 € znamenajú: kto je členom menej ako 3 roky, dostane 0 €, od 3 do 5 rokov 50 € a od 5 rokov 80 €.
       Dĺžka členstva sa počíta od dátumu vstupu do odborov, vrátane predošlého členstva z archívu (bez prestávok).</p>
-    <p class="info" data-sposob="percenta">Celá suma sa rozdelí medzi členov pomerne podľa percent: kto má 150 %, dostane 1,5-násobok toho, kto má 100 %. Napríklad riadky od 0 rokov 100 %, od 3 rokov 120 %, od 5 rokov 150 % znamenajú: do 3 rokov 100 %, od 3 do 5 rokov 120 %, od 5 rokov 150 %.
+    <p class="info" data-sposob="percenta">Celá suma sa rozdelí medzi členov pomerne podľa percent: kto má 150 %, dostane 1,5-násobok toho, kto má 100 %. Napríklad riadky do 3 rokov 100 %, do 5 rokov 120 % a posledný riadok „a viac rokov“ 150 % znamenajú: menej ako 3 roky 100 %, od 3 do 5 rokov 120 % a od 5 rokov 150 %.
       Dĺžka členstva sa počíta od dátumu vstupu do odborov, vrátane predošlého členstva z archívu (bez prestávok).</p>
     <script>
       // prepínanie spôsobu výpočtu: zobrazia sa len polia toho spôsobu (celková suma je povinná len pri percentách)
@@ -42,33 +42,66 @@
         }
         f.querySelectorAll('[name=sposob]').forEach(function (r) { r.addEventListener('change', ukaz); });
         ukaz();
-        // pásma ako prehľadná tabuľka: „Od rokov členstva“ a suma / percento; textové pole sa vypĺňa samo
+        // pásma ako prehľadná tabuľka: „Do rokov členstva“ a suma / percento, posledný riadok „a viac rokov“;
+        // do skrytého textového poľa sa ukladá pôvodný formát „od rokov hodnota“
+        function cislo(x) { return parseFloat(String(x).replace(',', '.')); }
         f.querySelectorAll('textarea[data-tabulka]').forEach(function (ta) {
           var jedn = ta.dataset.jednotka, tab = document.createElement('table'), tb = document.createElement('tbody');
           tab.className = 'odmeny-pasma';
-          tab.innerHTML = '<thead><tr><th>Od rokov členstva</th><th>' + ta.dataset.tabulka + ' (' + jedn + ')</th><th></th></tr></thead>';
+          tab.innerHTML = '<thead><tr><th>Do rokov členstva</th><th>' + ta.dataset.tabulka + ' (' + jedn + ')</th><th></th></tr></thead>';
           tab.appendChild(tb);
+          var posledny;
           function zapis() {
-            ta.value = Array.prototype.map.call(tb.rows, function (r) {
-              var i = r.querySelectorAll('input'); return (i[0].value.trim() && i[1].value.trim()) ? i[0].value.trim() + ' ' + i[1].value.trim() : '';
-            }).filter(Boolean).join('\n');
+            var r = [];
+            Array.prototype.forEach.call(tb.rows, function (tr) {
+              if (tr === posledny) return;
+              var i = tr.querySelectorAll('input'), d = i[0].value.trim(), h = i[1].value.trim();
+              if (d && h && !isNaN(cislo(d))) r.push([d, h]);
+            });
+            r.sort(function (x, y) { return cislo(x[0]) - cislo(y[0]); });
+            var od = '0', out = [];
+            r.forEach(function (x) { out.push(od + ' ' + x[1]); od = x[0]; });
+            var hp = posledny.querySelectorAll('input')[1].value.trim();
+            if (hp) out.push(od + ' ' + hp);
+            ta.value = out.join('\n');
           }
-          function riadok(od, hod) {
-            var tr = tb.insertRow();
-            tr.innerHTML = '<td><input type="text" inputmode="decimal" aria-label="Od rokov členstva"> <span class="odmeny-pasma__j">rokov</span></td>' +
-              '<td><input type="text" inputmode="decimal" aria-label="' + ta.dataset.tabulka + '"> <span class="odmeny-pasma__j">' + jedn + '</span></td>' +
-              '<td><button type="button" class="odkaz-tlacidlo" title="Odstrániť riadok" aria-label="Odstrániť riadok">✕</button></td>';
-            var i = tr.querySelectorAll('input'); i[0].value = od || ''; i[1].value = hod || '';
+          function hodnota(hod) {
+            return '<td><input type="text" inputmode="decimal" aria-label="' + ta.dataset.tabulka + '"> <span class="odmeny-pasma__j">' + jedn + '</span></td>';
+          }
+          function riadok(doR, hod, koniec) {
+            var tr = document.createElement('tr');
+            tr.innerHTML = (koniec
+                ? '<td class="odmeny-pasma__viac"><input type="hidden"><span>a viac rokov</span></td>'
+                : '<td><span class="odmeny-pasma__j">do</span> <input type="text" inputmode="decimal" aria-label="Do rokov členstva"> <span class="odmeny-pasma__j">rokov</span></td>') +
+              hodnota() +
+              '<td>' + (koniec ? '' : '<button type="button" class="odkaz-tlacidlo" title="Odstrániť riadok" aria-label="Odstrániť riadok">✕</button>') + '</td>';
+            var i = tr.querySelectorAll('input'); i[0].value = doR || ''; i[1].value = hod || '';
             i[0].addEventListener('input', zapis); i[1].addEventListener('input', zapis);
-            tr.querySelector('button').addEventListener('click', function () { tr.remove(); zapis(); });
+            i[0].addEventListener('change', function () { zorad(); });
+            var x = tr.querySelector('button');
+            if (x) x.addEventListener('click', function () { tr.remove(); zapis(); });
+            if (posledny) tb.insertBefore(tr, posledny); else tb.appendChild(tr);
             return tr;
           }
-          ta.value.split('\n').forEach(function (l) { var c = l.trim().split(/\s+/); if (c.length >= 2) riadok(c[0], c[1]); });
+          function zorad() {
+            var rows = Array.prototype.filter.call(tb.rows, function (tr) { return tr !== posledny; });
+            rows.sort(function (a, b) {
+              var x = cislo(a.querySelector('input').value), y = cislo(b.querySelector('input').value);
+              return (isNaN(x) ? 1e9 : x) - (isNaN(y) ? 1e9 : y);
+            }).forEach(function (tr) { tb.insertBefore(tr, posledny); });
+            zapis();
+          }
+          var p = ta.value.split('\n').map(function (l) { return l.trim().split(/\s+/); })
+            .filter(function (c) { return c.length >= 2 && !isNaN(cislo(c[0])); })
+            .sort(function (x, y) { return cislo(x[0]) - cislo(y[0]); });
+          posledny = riadok('', p.length ? p[p.length - 1][1] : '', true);
+          for (var k = 0; k < p.length - 1; k++) riadok(p[k + 1][0], p[k][1]);
           var pridaj = document.createElement('button');
           pridaj.type = 'button'; pridaj.className = 'tlacidlo tlacidlo--sekundarne odmeny-pasma__pridaj'; pridaj.textContent = '+ Pridať riadok';
           pridaj.addEventListener('click', function () { riadok('', '').querySelector('input').focus(); });
           ta.hidden = true;
           ta.parentNode.appendChild(tab); ta.parentNode.appendChild(pridaj);
+          zapis();
         });
       })();
     </script>
