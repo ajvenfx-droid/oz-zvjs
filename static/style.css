@@ -889,3 +889,6 @@ input[type="number"] { font: inherit; padding: 8px 10px; border: 1px solid #c9c2
 .zo-odkazy:not(:has(a:not(.zo-skryte))) { display: none; }
 /* podzáložky Zoznamu členov sa pri inej záložke skryjú (tlačidlá pod nimi sa posunú hore) */
 .zo-odkazy.zo-odkazy--tlmene { display: none; }
+/* podzáložky Zoznamu členov v ľavom menu: farba ako vybraná podzáložka (nie modré odkazy) */
+.zo-bok .zo-odkazy a { color: var(--zlata-tmava); text-decoration: none; }
+.zo-bok .zo-odkazy a:hover { text-decoration: underline; }
