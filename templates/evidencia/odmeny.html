@@ -7,7 +7,7 @@
   <div class="netlacit">
     {% if not zo %}<a class="spat" href="{{ url_for('evidencia.prehlad') }}">&larr; Evidencia členov</a>{% endif %}
     <h1 class="nadpis">{% if zo %}Odmeny{% else %}Odmeny podľa dĺžky členstva{% endif %}</h1>
-    <form method="get" class="formular prezencna-nastavenie" id="odmeny-form">
+    <form method="get" class="formular prezencna-nastavenie odmeny-form" id="odmeny-form">
       <fieldset class="pole prezencna-siroke odmeny-sposob"><legend class="pole__nazov">Spôsob výpočtu</legend>
         <label><input type="radio" name="sposob" value="percenta"{% if sposob != 'pevne' %} checked{% endif %}> Rozdeliť celkovú sumu podľa percent</label>
         <label><input type="radio" name="sposob" value="pevne"{% if sposob == 'pevne' %} checked{% endif %}> Pevná suma podľa rokov členstva</label>
