@@ -554,6 +554,48 @@ def zo_hlavicka(slug):
     return {"zo": zo, "menit": p == "menit", "vedenie": bool(clen and clen["rola"] == "vedenie"), "zmeny": zmeny}
 
 
+ADRESY_ZO = {"banska-bystrica": "Komenského 7, priečinok 165, 975 28 Banská Bystrica"}
+
+
+def nazov_zo_riadky(nazov, mesto=""):
+    """Úradný názov ZO (v databáze veľkými písmenami) ako riadky hlavičky dokumentu:
+    „Základná organizácia odborového zväzu Zboru väzenskej a justičnej stráže“ / „pri Ústave …“ / „Banská Bystrica“."""
+    t = re.sub(r"\s+", " ", (nazov or "").strip()).lower()
+    if not t:
+        return []
+    t = t[0].upper() + t[1:]
+    t = re.sub(r"\bzboru\b", "Zboru", t)
+    t = re.sub(r"\b(ústav\w*)", lambda m: m.group(1).capitalize(), t)
+    t = re.sub(r"\b(generáln\w+) (riaditeľstv\w*)", lambda m: m.group(1).capitalize() + " " + m.group(2), t)
+    mesto_m = (mesto or "").strip()
+    koniec = ""
+    if mesto_m and t.endswith(" " + mesto_m.lower()):
+        t, koniec = t[: -len(mesto_m) - 1], mesto_m
+    else:
+        # názov obce za „v“ / „vo“ s veľkým začiatočným písmenom (aj viacslovný: „v Nitre – Chrenovej“, „v Dubnici nad Váhom“)
+        def obec(m):
+            return m.group(1) + re.sub(r"\w+", lambda w: w.group(0) if w.group(0) in ("nad", "pod") else w.group(0).capitalize(),
+                                       m.group(2))
+        t = re.sub(r"( vo? )((?:\w+ej )?\w+(?:(?: – | nad | pod )\w+)*)", obec, t)
+    i = t.find(" pri ")
+    riadky = [t[:i], t[i + 1:]] if i > 0 else [t]
+    if koniec:
+        riadky.append(koniec)
+    return riadky
+
+
+@bp.app_template_global()
+def hlavicka_dokumentu(zo):
+    """Hlavička tlačených dokumentov ZO (logo, názov ZO, adresa)."""
+    if not zo:
+        return None
+    from anketa import nastavenie
+    adresa = nastavenie(get_db(), "adresa_zo:" + zo["slug"])
+    if adresa is None:
+        adresa = ADRESY_ZO.get(zo["slug"], "")
+    return {"riadky": nazov_zo_riadky(zo["nazov"], zo["mesto"]), "adresa": adresa}
+
+
 @bp.app_context_processor
 def inject_pristup():
     return {"moze_menit": g.get("moze_menit", False), "je_spravca": bool(je_spravca())}
@@ -1927,6 +1969,8 @@ def _odmeny(slugy, zo=None):
             nastav(db, kluc, request.form.get("pasma", "").strip())
         if request.form.get("pasma_eur") is not None:
             nastav(db, kluc_eur, request.form.get("pasma_eur", "").strip())
+        if zo and request.form.get("adresa_zo") is not None:
+            nastav(db, "adresa_zo:" + zo["slug"], request.form.get("adresa_zo", "").strip()[:200])
         db.commit()
         flash("Nastavenie odmien podľa rokov členstva bolo uložené.")
         return redirect(request.full_path)
