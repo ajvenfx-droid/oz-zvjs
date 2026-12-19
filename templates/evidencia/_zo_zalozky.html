@@ -1,4 +1,4 @@
-{# Hlavička ZO so záložkami – rovnaká na stránke ZO aj na stránkach Benefity, Dotazníky, Prezenčná listina a Voľby.
+{# Hlavička ZO so záložkami – rovnaká na stránke ZO aj na stránkach Benefity, Dotazníky, Členská schôdza (Prezenčná listina, Voľby).
    Parametre: slug_zo, aktivna ('zoznam', 'struktura', 'benefity', 'dotazniky', 'prezencna', 'volby',
    'vyrocia', 'odmeny', alebo podzáložky Zoznamu členov 'archiv', 'kvartal', 'fotky';
    'clen' = úprava / nový člen pod Zoznamom členov). #}
@@ -20,7 +20,7 @@
     <div class="akcie akcie--zalomit zo-bok__tlacidla">
       {{ zalozka('zoznam', 'Zoznam členov', '#zoznam' if na_zo else zo_url + '#!zoznam') }}
       {# podzáložky sú pod Zoznamom členov len pri Zozname členov a jeho podstránkach #}
-      <div class="zo-odkazy{% if not (na_zo or podzalozka) %} zo-odkazy--tlmene{% endif %}">
+      <div class="zo-odkazy zo-odkazy--zoznam{% if not (na_zo or podzalozka) %} zo-odkazy--tlmene{% endif %}">
         {{ odkaz('archiv', 'Archív', url_for('evidencia.archiv_zo', slug=slug_zo)) }}
         {% if h.menit or h.vedenie %}{{ odkaz('kvartal', 'Evidencia pohybu', url_for('evidencia.kvartal_zo', slug=slug_zo)) }}{% endif %}
         {% if na_zo and zmeny %}<a data-cast="zmeny" href="#!zmeny" onclick="return prepniCast('zmeny');">Zmeny údajov od členov ({{ zmeny|length }})</a>
@@ -33,8 +33,13 @@
       {{ zalozka('struktura', 'Organizačná štruktúra', '#struktura' if na_zo else zo_url + '#!struktura') }}
       {{ zalozka('benefity', 'Benefity', url_for('hodinky.benefity', slug=slug_zo)) }}
       {% if h.menit %}{{ zalozka('dotazniky', 'Dotazníky', url_for('anketa.dotazniky_zo', slug=slug_zo)) }}{% endif %}
-      {{ zalozka('prezencna', 'Prezenčná listina', url_for('evidencia.prezencna_listina', slug=slug_zo)) }}
-      {{ zalozka('volby', 'Voľby', url_for('evidencia.volby', slug=slug_zo)) }}
+      {# Členská schôdza: podzáložky Prezenčná listina a Voľby (viditeľné len pri nich) #}
+      {% set schodza = aktivna in ('prezencna', 'volby') %}
+      <a class="tlacidlo" data-cast="schodza" href="{{ url_for('evidencia.prezencna_listina', slug=slug_zo) }}"{% if schodza %} aria-current="true"{% endif %}>Členská schôdza</a>
+      <div class="zo-odkazy zo-odkazy--schodza{% if not schodza %} zo-odkazy--tlmene{% endif %}">
+        {{ odkaz('prezencna', 'Prezenčná listina', url_for('evidencia.prezencna_listina', slug=slug_zo)) }}
+        {{ odkaz('volby', 'Voľby', url_for('evidencia.volby', slug=slug_zo)) }}
+      </div>
     </div>
   <script>
     // prepnutie záložky (aj na inú stránku) neposunie ľavé menu a obsah vpravo sa ukáže od vrchu
