@@ -17,9 +17,6 @@
         <input type="text" name="suma" value="{{ ('%g'|format(suma)).replace('.', ',') if suma and sposob != 'pevne' else '' }}" inputmode="decimal" required placeholder="napr. 14 800"></label>
       <label class="pole"><span class="pole__nazov">Dĺžka členstva k dátumu</span>
         <input type="date" name="datum" value="{{ datum }}"></label>
-      {% if zo %}{% set hl0 = hlavicka_dokumentu(zo) %}
-      <label class="pole prezencna-siroke"><span class="pole__nazov">Adresa ZO v hlavičke zoznamu na podpis</span>
-        <input type="text" name="adresa_zo" value="{{ hl0.adresa }}" maxlength="200" placeholder="ulica, PSČ, mesto"></label>{% endif %}
       <label class="pole prezencna-siroke" data-sposob="percenta"><span class="pole__nazov">Percentá podľa rokov členstva</span>
         <textarea name="pasma" rows="4" data-tabulka="Percento" data-jednotka="%">{{ pasma_text }}</textarea></label>
       <label class="pole prezencna-siroke" data-sposob="pevne"><span class="pole__nazov">Suma podľa rokov členstva</span>
@@ -162,7 +159,6 @@
             {% if not zo %}<td>{{ c.mesto }}</td>{% endif %}<td>{{ c.clenstvo }}</td><td class="cislo">{{ eur(c.suma) }}</td><td class="odmeny-podpisy__prazdne"></td><td class="odmeny-podpisy__prazdne odmeny-podpisy__podpis"></td></tr>
         {% endfor %}
         </tbody>
-        <tfoot><tr><td colspan="{{ 5 if zo else 6 }}"><strong>Spolu</strong></td><td class="cislo"><strong class="odmeny-podpisy__spolu">{{ eur(spolu) }}</strong></td><td colspan="2"></td></tr></tfoot>
       </table>
     </div>
   </div>
