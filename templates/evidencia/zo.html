@@ -247,7 +247,7 @@
     // nadpis Zoznamu členov zoznam nezbalí, len ho otvorí (ako záložka)
     document.querySelector('#zoznam > summary').addEventListener('click', function (e) { e.preventDefault(); prepniCast('zoznam'); });
     if (document.getElementById('zoznam').open) ukazCast('zoznam');
-    // odkazy Archív / Evidencia pohybu / Zmeny údajov od členov sú viditeľné len pri otvorenom Zozname členov
+    // odkazy Archív / Kvartálne zmeny / Zmeny údajov od členov sú viditeľné len pri otvorenom Zozname členov
     function ukazOdkazy(ano) {
       document.querySelectorAll('.zo-bok .zo-odkazy--zoznam').forEach(function (d) { d.classList.toggle('zo-odkazy--tlmene', !ano); });
     }
