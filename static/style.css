@@ -984,3 +984,5 @@ input[type="number"] { font: inherit; padding: 8px 10px; border: 1px solid #c9c2
 .zo-hlava__upravit { margin-left: 10px; font-style: normal; font-size: 0.85rem; color: var(--zlata-tmava); }
 .zo-hlava-okno { width: min(640px, 92vw); }
 .zo-hlava-okno textarea, .zo-hlava-okno input[type=text] { width: 100%; }
+.odmeny-zoradenie { margin: 0 0 8px; display: flex; flex-wrap: wrap; gap: 6px 18px; align-items: center; }
+.odmeny-zoradenie label { display: inline-flex; align-items: center; gap: 5px; }
