@@ -1865,18 +1865,24 @@ def vypocet_odmien(db, slugy, suma, pasma, k_datumu):
         if vystup and vystup <= k_datumu:
             continue
         od = _den(vstup_do_odborov(u))
-        roky = None
+        roky, clenstvo = None, ""
         if od and od <= k_datumu:
             ja = osoby(u)
             obdobia = [(a_od, a_do, "") for o, a_od, a_do in archiv if ja and (o & ja)] + [(od, None, "")]
-            roky = _dni_clenstva(obdobia, k_datumu) / 365.25
+            dni = _dni_clenstva(obdobia, k_datumu)
+            roky = dni / 365.25
+            # roky a mesiace kalendárne: ako keby členstvo začalo o „dni“ dní pred dátumom (bez prestávok)
+            from datetime import timedelta
+            z = k_datumu - timedelta(days=dni)
+            mes = (k_datumu.year - z.year) * 12 + k_datumu.month - z.month - (k_datumu.day < z.day)
+            clenstvo = "%dr. %dm." % (mes // 12, mes % 12)
         percento = None
         if roky is not None:
             percento = next((p for od_r, p in reversed(pasma) if roky >= od_r), 0.0)
         vysledok.append({"titul": u.get("Titul", ""), "meno": cele_meno(u), "titul_za": u.get("Titul za menom", ""),
                          "priezvisko": u.get("Priezvisko / Názov poisteného", ""),
                          "cislo": re.sub(r"\s+", "", u.get("Identifikačné číslo", "")), "mesto": mesta.get(r["zo_slug"], ""),
-                         "vstup": od, "roky": roky, "percento": percento,
+                         "vstup": od, "roky": roky, "clenstvo": clenstvo, "percento": percento,
                          "suma": round(suma * percento / 100, 2) if percento is not None else None})
     vysledok.sort(key=lambda v: (abecedne(v["priezvisko"]), abecedne(v["meno"])))
     return vysledok

@@ -128,11 +128,11 @@
 
     <h2 class="sumar__podnadpis">Členovia</h2>
     <table class="sumar__tabulka">
-      <tr><th>#</th><th>Meno</th><th>Ident. číslo</th>{% if not zo %}<th>ZO</th>{% endif %}<th>Vstup</th><th class="cislo">Rokov</th>{% if sposob != 'pevne' %}<th class="cislo">%</th>{% endif %}<th class="cislo">Suma</th></tr>
+      <tr><th>#</th><th>Meno</th><th>Ident. číslo</th>{% if not zo %}<th>ZO</th>{% endif %}<th>Vstup</th><th class="cislo">Členstvo</th>{% if sposob != 'pevne' %}<th class="cislo">%</th>{% endif %}<th class="cislo">Suma</th></tr>
       {% for c in zoznam if c.roky is not none %}
         <tr><td>{{ loop.index }}</td><td>{{ (c.titul ~ ' ') if c.titul }}{{ c.meno }}{{ (', ' ~ c.titul_za) if c.titul_za }}</td><td>{{ c.cislo }}</td>
           {% if not zo %}<td>{{ c.mesto }}</td>{% endif %}<td>{{ c.vstup.strftime('%d.%m.%Y') }}</td>
-          <td class="cislo">{{ ('%.1f'|format(c.roky)).replace('.', ',') }}</td>{% if sposob != 'pevne' %}<td class="cislo">{{ ('%g'|format(c.percento)).replace('.', ',') }} %</td>{% endif %}
+          <td class="cislo" style="white-space:nowrap">{{ c.clenstvo }}</td>{% if sposob != 'pevne' %}<td class="cislo">{{ ('%g'|format(c.percento)).replace('.', ',') }} %</td>{% endif %}
           <td class="cislo">{{ eur(c.suma) }}</td></tr>
       {% endfor %}
     </table>
