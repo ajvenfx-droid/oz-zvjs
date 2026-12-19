@@ -1199,9 +1199,20 @@ def _formular_clena(db, zo, stlpce, clen, clen_id):
                                                    "MEDAILA, PLAKETA")]
     polia = [(stlpce.index(x), x) for x in poradie]
     adresa = psc_podla_adries(db, stlpce)
+    # listovanie šípkami medzi členmi (podľa abecedy, ako na karte člena)
+    predosly = dalsi = None
+    if clen_id is not None:
+        abc = sorted(((r["id"], json.loads(r["udaje"])) for r in
+                      db.execute("SELECT id, udaje FROM evidencia_clen WHERE zo_slug = ?", (zo["slug"],))),
+                     key=lambda x: (abecedne(x[1].get("Priezvisko / Názov poisteného", "")),
+                                    abecedne(x[1].get("Meno poisteného", ""))))
+        i = next((n for n, x in enumerate(abc) if x[0] == clen_id), None)
+        if i is not None:
+            predosly = abc[i - 1][0] if i > 0 else None
+            dalsi = abc[i + 1][0] if i + 1 < len(abc) else None
     return render_template("evidencia/clen.html", zo=zo, stlpce=stlpce, polia=polia, clen=clen, clen_id=clen_id, farby=FARBY, tituly=tituly, adresa=adresa,
                            povinne={stlpce.index(st) for st in povinne_stlpce(stlpce)},
-                           obdobia=obdobia, dlzka=dlzka_clenstva(obdobia), foto=foto)
+                           obdobia=obdobia, dlzka=dlzka_clenstva(obdobia), foto=foto, predosly=predosly, dalsi=dalsi)
 
 
 TITULY = {
