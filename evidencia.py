@@ -1840,6 +1840,7 @@ def kvartal_zo(slug):
 
 
 ODMENY_VZOR = "0 100\n3 120\n5 150\n10 200\n15 300"
+ODMENY_EUR_VZOR = "0 0\n3 50\n5 80\n10 100\n15 150"
 
 
 def _pasma_odmien(text):
@@ -1885,16 +1886,23 @@ def _odmeny(slugy, zo=None):
     from anketa import nastav, nastavenie
     db = get_db()
     kluc = "odmeny:" + (zo["slug"] if zo else "*")
+    kluc_eur = "odmeny_eur:" + (zo["slug"] if zo else "*")
     if request.method == "POST":
         if not g.get("moze_menit", je_spravca()):
             abort(403)
-        nastav(db, kluc, request.form.get("pasma", "").strip())
+        if request.form.get("pasma") is not None:
+            nastav(db, kluc, request.form.get("pasma", "").strip())
+        if request.form.get("pasma_eur") is not None:
+            nastav(db, kluc_eur, request.form.get("pasma_eur", "").strip())
         db.commit()
-        flash("Percentá podľa rokov členstva boli uložené.")
+        flash("Nastavenie odmien podľa rokov členstva bolo uložené.")
         return redirect(request.full_path)
     a = request.args
+    # spôsob výpočtu: „percenta“ = celá suma sa rozdelí podľa percent, „pevne“ = pevná suma v € podľa rokov členstva
+    sposob = "pevne" if a.get("sposob") == "pevne" else "percenta"
     pasma_text = a.get("pasma") if a.get("pasma") is not None else (nastavenie(db, kluc) or ODMENY_VZOR)
-    pasma = _pasma_odmien(pasma_text)
+    pasma_eur_text = a.get("pasma_eur") if a.get("pasma_eur") is not None else (nastavenie(db, kluc_eur) or ODMENY_EUR_VZOR)
+    pasma = _pasma_odmien(pasma_eur_text if sposob == "pevne" else pasma_text)
     try:
         suma = float((a.get("suma") or "0").replace(",", ".").replace(" ", ""))
     except ValueError:
@@ -1907,6 +1915,21 @@ def _odmeny(slugy, zo=None):
             pass
     k_datumu = k_datumu or date.today()
     zoznam = vypocet_odmien(db, slugy, 0, pasma, k_datumu)
+    if sposob == "pevne":
+        # každý člen dostane sumu svojho pásma (v zozname „percento“ = suma v €)
+        for c in zoznam:
+            c["suma"] = c["percento"]
+        suhrn = []
+        for i, (od_r, eur_p) in enumerate(pasma):
+            do_r = pasma[i + 1][0] if i + 1 < len(pasma) else None
+            clenovia = [c for c in zoznam if c["roky"] is not None and c["roky"] >= od_r and (do_r is None or c["roky"] < do_r)]
+            suhrn.append({"od": od_r, "do": do_r, "percento": None, "pocet": len(clenovia),
+                          "suma": sum(c["suma"] for c in clenovia), "na_clena": eur_p})
+        spolu = sum(c["suma"] or 0 for c in zoznam)
+        return render_template("evidencia/odmeny.html", zo=zo, zoznam=zoznam, suma=spolu, zaklad=None, zostatok=0, pasma=pasma,
+                               pasma_text=pasma_text, pasma_eur_text=pasma_eur_text, sposob=sposob,
+                               datum=k_datumu.isoformat(), datum_text=k_datumu.strftime("%d.%m.%Y"), suhrn=suhrn, spolu=spolu,
+                               bez_vstupu=[c for c in zoznam if c["roky"] is None], vypocitane=bool(a.get("vypocitat")))
     # Celá suma sa rozdelí pomerne podľa percent: 100 % = suma / súčet percent všetkých členov.
     vahy = sum((c["percento"] or 0) / 100 for c in zoznam)
     # 100 % sa zaokrúhli nadol na centy a z neho sa počíta každý člen (tiež nadol na centy),
@@ -1924,6 +1947,7 @@ def _odmeny(slugy, zo=None):
         suhrn.append({"od": od_r, "do": do_r, "percento": p, "pocet": len(clenovia), "suma": sum(c["suma"] for c in clenovia),
                       "na_clena": int(round(zaklad_c * p / 100, 6)) / 100})
     return render_template("evidencia/odmeny.html", zo=zo, zoznam=zoznam, suma=suma, zaklad=zaklad, zostatok=zostatok, pasma=pasma, pasma_text=pasma_text,
+                           pasma_eur_text=pasma_eur_text, sposob=sposob,
                            datum=k_datumu.isoformat(), datum_text=k_datumu.strftime("%d.%m.%Y"), suhrn=suhrn,
                            spolu=sum(c["suma"] or 0 for c in zoznam), bez_vstupu=[c for c in zoznam if c["roky"] is None],
                            vypocitane=bool(a.get("suma")))
