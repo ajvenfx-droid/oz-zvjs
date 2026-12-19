@@ -17,19 +17,19 @@
         <input type="text" name="suma" value="{{ ('%g'|format(suma)).replace('.', ',') if suma and sposob != 'pevne' else '' }}" inputmode="decimal" required placeholder="napr. 14 800"></label>
       <label class="pole"><span class="pole__nazov">Dĺžka členstva k dátumu</span>
         <input type="date" name="datum" value="{{ datum }}"></label>
-      <label class="pole prezencna-siroke" data-sposob="percenta"><span class="pole__nazov">Percentá podľa rokov členstva – každý riadok: od koľkých rokov, koľko %</span>
-        <textarea name="pasma" rows="4">{{ pasma_text }}</textarea></label>
-      <label class="pole prezencna-siroke" data-sposob="pevne"><span class="pole__nazov">Suma podľa rokov členstva – každý riadok: od koľkých rokov, koľko €</span>
-        <textarea name="pasma_eur" rows="4">{{ pasma_eur_text }}</textarea></label>
+      <label class="pole prezencna-siroke" data-sposob="percenta"><span class="pole__nazov">Percentá podľa rokov členstva</span>
+        <textarea name="pasma" rows="4" data-tabulka="Percento" data-jednotka="%">{{ pasma_text }}</textarea></label>
+      <label class="pole prezencna-siroke" data-sposob="pevne"><span class="pole__nazov">Suma podľa rokov členstva</span>
+        <textarea name="pasma_eur" rows="4" data-tabulka="Suma" data-jednotka="€">{{ pasma_eur_text }}</textarea></label>
       <div class="akcie">
         <button type="submit" class="tlacidlo">Prepočítať</button>
         <button type="submit" class="tlacidlo tlacidlo--sekundarne" formmethod="post" formaction="{{ request.full_path }}" formnovalidate>Uložiť nastavenie</button>
         {% if vypocitane %}<button type="button" class="tlacidlo tlacidlo--sekundarne" onclick="window.print()">Vytlačiť / PDF</button>{% endif %}
       </div>
     </form>
-    <p class="info" data-sposob="pevne">Každý člen dostane sumu podľa toho, koľko rokov je členom. Riadky „0 0“, „3 50“, „5 80“ znamenajú do 3 rokov 0 €, od 3 do 5 rokov 50 €, od 5 rokov 80 €.
+    <p class="info" data-sposob="pevne">Každý člen dostane sumu podľa toho, koľko rokov je členom. Napríklad riadky od 0 rokov 0 €, od 3 rokov 50 €, od 5 rokov 80 € znamenajú: do 3 rokov 0 €, od 3 do 5 rokov 50 €, od 5 rokov 80 €.
       Dĺžka členstva sa počíta od dátumu vstupu do odborov, vrátane predošlého členstva z archívu (bez prestávok).</p>
-    <p class="info" data-sposob="percenta">Celá suma sa rozdelí medzi členov pomerne podľa percent: kto má 150 %, dostane 1,5-násobok toho, kto má 100 %. Riadky „0 100“, „3 120“, „5 150“ znamenajú do 3 rokov 100 %, od 3 do 5 rokov 120 %, od 5 rokov 150 %.
+    <p class="info" data-sposob="percenta">Celá suma sa rozdelí medzi členov pomerne podľa percent: kto má 150 %, dostane 1,5-násobok toho, kto má 100 %. Napríklad riadky od 0 rokov 100 %, od 3 rokov 120 %, od 5 rokov 150 % znamenajú: do 3 rokov 100 %, od 3 do 5 rokov 120 %, od 5 rokov 150 %.
       Dĺžka členstva sa počíta od dátumu vstupu do odborov, vrátane predošlého členstva z archívu (bez prestávok).</p>
     <script>
       // prepínanie spôsobu výpočtu: zobrazia sa len polia toho spôsobu (celková suma je povinná len pri percentách)
@@ -42,6 +42,34 @@
         }
         f.querySelectorAll('[name=sposob]').forEach(function (r) { r.addEventListener('change', ukaz); });
         ukaz();
+        // pásma ako prehľadná tabuľka: „Od rokov členstva“ a suma / percento; textové pole sa vypĺňa samo
+        f.querySelectorAll('textarea[data-tabulka]').forEach(function (ta) {
+          var jedn = ta.dataset.jednotka, tab = document.createElement('table'), tb = document.createElement('tbody');
+          tab.className = 'odmeny-pasma';
+          tab.innerHTML = '<thead><tr><th>Od rokov členstva</th><th>' + ta.dataset.tabulka + ' (' + jedn + ')</th><th></th></tr></thead>';
+          tab.appendChild(tb);
+          function zapis() {
+            ta.value = Array.prototype.map.call(tb.rows, function (r) {
+              var i = r.querySelectorAll('input'); return (i[0].value.trim() && i[1].value.trim()) ? i[0].value.trim() + ' ' + i[1].value.trim() : '';
+            }).filter(Boolean).join('\n');
+          }
+          function riadok(od, hod) {
+            var tr = tb.insertRow();
+            tr.innerHTML = '<td><input type="text" inputmode="decimal" aria-label="Od rokov členstva"> <span class="odmeny-pasma__j">rokov</span></td>' +
+              '<td><input type="text" inputmode="decimal" aria-label="' + ta.dataset.tabulka + '"> <span class="odmeny-pasma__j">' + jedn + '</span></td>' +
+              '<td><button type="button" class="odkaz-tlacidlo" title="Odstrániť riadok" aria-label="Odstrániť riadok">✕</button></td>';
+            var i = tr.querySelectorAll('input'); i[0].value = od || ''; i[1].value = hod || '';
+            i[0].addEventListener('input', zapis); i[1].addEventListener('input', zapis);
+            tr.querySelector('button').addEventListener('click', function () { tr.remove(); zapis(); });
+            return tr;
+          }
+          ta.value.split('\n').forEach(function (l) { var c = l.trim().split(/\s+/); if (c.length >= 2) riadok(c[0], c[1]); });
+          var pridaj = document.createElement('button');
+          pridaj.type = 'button'; pridaj.className = 'tlacidlo tlacidlo--sekundarne odmeny-pasma__pridaj'; pridaj.textContent = '+ Pridať riadok';
+          pridaj.addEventListener('click', function () { riadok('', '').querySelector('input').focus(); });
+          ta.hidden = true;
+          ta.parentNode.appendChild(tab); ta.parentNode.appendChild(pridaj);
+        });
       })();
     </script>
   </div>

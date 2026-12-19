@@ -904,3 +904,10 @@ input[type="number"] { font: inherit; padding: 8px 10px; border: 1px solid #c9c2
 .odmeny-sposob { border: 0; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 6px 24px; }
 .odmeny-sposob legend { padding: 0; margin-bottom: 4px; width: 100%; }
 .odmeny-sposob label { display: inline-flex; align-items: center; gap: 6px; }
+/* odmeny: pásma ako tabuľka (od rokov členstva → percento / suma) */
+.odmeny-pasma { border-collapse: collapse; margin: 4px 0 8px; }
+.odmeny-pasma th { text-align: left; font-weight: 600; font-size: 0.9rem; padding: 4px 10px 4px 0; }
+.odmeny-pasma td { padding: 3px 10px 3px 0; white-space: nowrap; }
+.prezencna-nastavenie .odmeny-pasma input { width: 90px; height: 38px; }
+.odmeny-pasma__j { color: #6b6b6b; font-size: 0.9rem; }
+.odmeny-pasma button.odkaz-tlacidlo { color: #a12a1f; text-decoration: none; font-size: 1rem; }
