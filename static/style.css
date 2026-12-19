@@ -972,3 +972,6 @@ input[type="number"] { font: inherit; padding: 8px 10px; border: 1px solid #c9c2
   .tlac-hlavicka__nazov { color: #555; font-size: 10.5pt; line-height: 1.35; }
   .tlac-hlavicka__adresa { color: #000; font-size: 12pt; margin-top: 2mm; }
 }
+/* ikona tlače pri pásmach zarovnaná pod sebou */
+.odmeny-pasmo td:first-child a { display: inline-block; min-width: 10em; }
+.odmeny-pasmo__tlac { margin-left: 0; padding: 1px 8px; font-size: 1rem; line-height: 1.3; }
