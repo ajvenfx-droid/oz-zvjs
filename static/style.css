@@ -899,3 +899,5 @@ input[type="number"] { font: inherit; padding: 8px 10px; border: 1px solid #c9c2
 @media (min-width: 1000px) {
   main.obsah:has(> .zo-bok) { max-width: 1800px; }
 }
+.nadpis .karta-clena__sipka { vertical-align: middle; margin-right: 6px; font-size: 1.4rem; }
+.nadpis .karta-clena__sipka + .karta-clena__sipka, .nadpis > .karta-clena__sipka:not(:first-child) { margin-left: 10px; }

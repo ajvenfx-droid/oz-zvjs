@@ -7,7 +7,9 @@
   {% set u = clen.udaje %}
   {% set meno = [u.get('Titul', ''), u.get('Meno poisteného', ''), u.get('Priezvisko / Názov poisteného', ''), u.get('Titul za menom', '')]|select|join(' ') %}
   {% if clen_id %}
-  <h1 class="nadpis">{{ meno or 'Upraviť člena' }}{% if u.get('Identifikačné číslo') %}<span class="nadpis-cislo">{{ u.get('Identifikačné číslo') }} <small class="nadpis-cislo__popis">(identifikačné číslo)</small></span>{% endif %}{% if dlzka %}<span class="nadpis-clenom"><small class="nadpis-cislo__popis">Členom:</small> {{ dlzka }}</span>{% endif %}</h1>
+  <h1 class="nadpis">{% if predosly %}<a class="karta-clena__sipka" href="{{ url_for('evidencia.uprav_clena', slug=zo.slug, clen_id=predosly) }}" title="Predošlý člen podľa abecedy" aria-label="Predošlý člen">&#8249;</a>{% else %}<span class="karta-clena__sipka karta-clena__sipka--ziadna">&#8249;</span>{% endif %}
+    {{ meno or 'Upraviť člena' }}
+    {% if dalsi %}<a class="karta-clena__sipka" href="{{ url_for('evidencia.uprav_clena', slug=zo.slug, clen_id=dalsi) }}" title="Ďalší člen podľa abecedy" aria-label="Ďalší člen">&#8250;</a>{% else %}<span class="karta-clena__sipka karta-clena__sipka--ziadna">&#8250;</span>{% endif %}{% if u.get('Identifikačné číslo') %}<span class="nadpis-cislo">{{ u.get('Identifikačné číslo') }} <small class="nadpis-cislo__popis">(identifikačné číslo)</small></span>{% endif %}{% if dlzka %}<span class="nadpis-clenom"><small class="nadpis-cislo__popis">Členom:</small> {{ dlzka }}</span>{% endif %}</h1>
   {% else %}
   <h1 class="nadpis">Nový člen</h1>
   {% endif %}
@@ -160,6 +162,22 @@
       document.getElementById('spat-zoznam').href = spat + '#zoznam';
       document.querySelectorAll('form').forEach(function (f) {
         var i = document.createElement('input'); i.type = 'hidden'; i.name = 'spat'; i.value = spat; f.appendChild(i);
+      });
+    })();
+  </script>
+  <script>
+    // listovanie členmi šípkami (tlačidlá ‹ › v nadpise aj klávesy ← →); neuložené zmeny sa nestratia bez opýtania
+    (function () {
+      var pole = document.querySelector('form [name^="st_"]'), f = pole && pole.form;
+      function stav() { return f ? new URLSearchParams(new FormData(f)).toString() : ''; }
+      var povodny = stav();
+      window.addEventListener('load', function () { setTimeout(function () { povodny = stav(); }, 300); });
+      function smiem() { return stav() === povodny || confirm('Máte neuložené zmeny. Naozaj prejsť na iného člena bez uloženia?'); }
+      document.querySelectorAll('h1 a.karta-clena__sipka').forEach(function (a) { a.addEventListener('click', function (e) { if (!smiem()) e.preventDefault(); }); });
+      document.addEventListener('keydown', function (e) {
+        if (e.altKey || e.ctrlKey || e.metaKey || /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName) || document.querySelector('dialog[open]')) return;
+        var a = document.querySelector('h1 a.karta-clena__sipka[aria-label="' + (e.key === 'ArrowLeft' ? 'Predošlý člen' : e.key === 'ArrowRight' ? 'Ďalší člen' : '') + '"]');
+        if (a && smiem()) location.href = a.href;
       });
     })();
   </script>
