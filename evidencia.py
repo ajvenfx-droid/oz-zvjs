@@ -1739,9 +1739,10 @@ def _vyrocia(slugy, zo=None):
     rok = request.args.get("rok", "")
     rok = int(rok) if rok.isdigit() and 2000 <= int(rok) <= 2100 else date.today().year + 1
     zoznam = vyrocia_clenstva(get_db(), slugy, rok)
-    skupiny = {}
+    skupiny = {roky: [] for roky in range(5, 35, 5)}  # 5 až 30 rokov sa zobrazujú vždy, aj keď nikto nemá výročie
     for v in zoznam:
         skupiny.setdefault(v["roky"], []).append(v)
+    skupiny = dict(sorted(skupiny.items()))
     return render_template("evidencia/vyrocia.html", zo=zo, rok=rok, skupiny=skupiny, spolu=len(zoznam))
 
 

@@ -21,6 +21,7 @@
     {% for roky, clenovia in skupiny.items() %}
       <div class="sumar__otazka">
         <h2>{{ roky }} rokov členstva ({{ clenovia|length }})</h2>
+        {% if not clenovia %}<p class="info">V roku {{ rok }} nemá nikto {{ roky }} rokov členstva.</p>{% else %}
         <table class="sumar__tabulka">
           <tr><th>Dátum výročia</th><th>Meno</th><th>Ident. číslo</th>{% if not zo %}<th>ZO</th>{% endif %}<th>Vstup</th></tr>
           {% for c in clenovia %}
@@ -29,7 +30,7 @@
               <td>{{ c.cislo }}</td>{% if not zo %}<td>{{ c.mesto }}</td>{% endif %}
               <td>{{ c.vstup.strftime('%d.%m.%Y') }}{% if c.predosle %} <span class="info">(s predošlým členstvom)</span>{% endif %}</td></tr>
           {% endfor %}
-        </table>
+        </table>{% endif %}
       </div>
     {% else %}
       <p class="info">V roku {{ rok }} nemá nikto okrúhle výročie členstva.</p>
