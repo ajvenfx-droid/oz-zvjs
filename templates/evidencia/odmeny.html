@@ -118,7 +118,7 @@
     <table class="sumar__tabulka sumar__suhrn">
       <tr><th>Dĺžka členstva</th>{% if sposob != 'pevne' %}<th class="cislo">%</th>{% endif %}<th class="cislo">Suma na člena</th><th class="cislo">Členov</th><th class="cislo">Spolu</th></tr>
       {% for p in suhrn %}
-        <tr class="odmeny-pasmo" data-pasmo="{{ loop.index0 }}" title="Zobraziť len členov s dĺžkou členstva {{ roky_text(p.od, p.do) }}"><td><a href="#odmeny-clenovia">{{ roky_text(p.od, p.do) }}</a></td>{% if sposob != 'pevne' %}<td class="cislo">{{ ('%g'|format(p.percento)).replace('.', ',') }} %</td>{% endif %}
+        <tr class="odmeny-pasmo" data-pasmo="{{ loop.index0 }}" title="Zobraziť len členov s dĺžkou členstva {{ roky_text(p.od, p.do) }}"><td><a href="#odmeny-clenovia">{{ roky_text(p.od, p.do) }}</a>{% if p.pocet %} <button type="button" class="odmeny-pasmo__tlac netlacit" onclick="event.stopPropagation(); tlacPasmo('{{ loop.index0 }}')" title="Vytlačiť zoznam na podpis – {{ roky_text(p.od, p.do) }}">🖨 Tlačiť</button>{% endif %}</td>{% if sposob != 'pevne' %}<td class="cislo">{{ ('%g'|format(p.percento)).replace('.', ',') }} %</td>{% endif %}
           <td class="cislo">{{ eur(p.na_clena) }}</td><td class="cislo">{{ p.pocet }}</td><td class="cislo">{{ eur(p.suma) }}</td></tr>
       {% endfor %}
       <tr class="sumar__prva"><td colspan="{{ 2 if sposob == 'pevne' else 3 }}">Spolu</td><td class="cislo">{{ suhrn|sum(attribute='pocet') }}</td><td class="cislo">{{ eur(spolu) }}</td></tr>
@@ -165,6 +165,14 @@
         document.documentElement.classList.remove('tlac-podpisy');
         if (vsetci && bolo !== null) filtrujPasmo(bolo);
       }, 500);
+    }
+    // tlačidlo „Tlačiť“ pri pásme: zoznam na podpis len pre toto pásmo
+    function tlacPasmo(i) {
+      var bolo = vybratePasmo;
+      filtrujPasmo(i);
+      document.documentElement.classList.add('tlac-podpisy');
+      window.print();
+      setTimeout(function () { document.documentElement.classList.remove('tlac-podpisy'); filtrujPasmo(bolo); }, 500);
     }
     // kliknutie na riadok súhrnu (napr. „10 až 15 rokov“) zobrazí len členov z toho pásma; opätovné kliknutie zobrazí všetkých
     var spoluVsetci = document.querySelector('.odmeny-podpisy__spolu') ? document.querySelector('.odmeny-podpisy__spolu').textContent : '';
