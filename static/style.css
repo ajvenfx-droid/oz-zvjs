@@ -915,3 +915,4 @@ input[type="number"] { font: inherit; padding: 8px 10px; border: 1px solid #c9c2
 .prezencna-nastavenie.odmeny-form { flex-direction: column; align-items: flex-start; flex-wrap: nowrap; }
 .odmeny-form > .pole, .odmeny-form > .prezencna-siroke { flex: none; min-width: 0; }
 .odmeny-form > .pole > input[name="suma"], .odmeny-form > .pole > input[name="datum"] { width: 240px; }
+.odmeny-pasma__viac span { display: inline-block; min-width: 150px; font-weight: 600; color: var(--zlata-tmava); }
