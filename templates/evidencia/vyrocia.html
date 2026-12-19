@@ -11,6 +11,40 @@
       <button type="submit" class="tlacidlo tlacidlo--sekundarne">Zobraziť</button>
       <button type="button" class="tlacidlo" onclick="window.print()">Vytlačiť / uložiť ako PDF</button>
     </form>
+    {% if moze_nastavit %}
+    <details class="vyrocia-nastavenie">
+      <summary>Nastaviť sledované výročia ({{ roky_vyroci|join(', ') }} rokov)</summary>
+      <form method="post" class="formular" id="vyrocia-form">
+        <input type="hidden" name="roky" value="{{ roky_vyroci|join(', ') }}">
+        <div class="vyrocia-roky"></div>
+        <div class="akcie">
+          <button type="button" class="tlacidlo tlacidlo--sekundarne" id="vyrocia-pridaj">+ Pridať výročie</button>
+          <button type="submit" class="tlacidlo">Uložiť nastavenie</button>
+        </div>
+      </form>
+      <script>
+        // výročia ako riadky „N rokov ✕“; skryté pole „roky“ sa vypĺňa samo
+        (function () {
+          var f = document.getElementById('vyrocia-form'), box = f.querySelector('.vyrocia-roky'), skryte = f.roky;
+          function zapis() {
+            skryte.value = Array.prototype.map.call(box.querySelectorAll('input'), function (i) { return i.value.trim(); })
+              .filter(Boolean).join(', ');
+          }
+          function pridaj(h) {
+            var d = document.createElement('span'); d.className = 'vyrocia-rok';
+            d.innerHTML = '<input type="number" min="1" max="79" aria-label="Počet rokov"> <span>rokov</span> ' +
+              '<button type="button" class="odkaz-tlacidlo" title="Odobrať výročie" aria-label="Odobrať výročie">✕</button>';
+            var i = d.querySelector('input'); i.value = h || '';
+            i.addEventListener('input', zapis);
+            d.querySelector('button').addEventListener('click', function () { d.remove(); zapis(); });
+            box.appendChild(d); return i;
+          }
+          skryte.value.split(/[^0-9]+/).filter(Boolean).forEach(function (r) { pridaj(r); });
+          document.getElementById('vyrocia-pridaj').addEventListener('click', function () { pridaj('').focus(); });
+        })();
+      </script>
+    </details>
+    {% endif %}
     <p class="info">Počíta sa celková dĺžka členstva v odboroch od dátumu vstupu, vrátane predošlých období člena z archívu
       (ak bol medzitým mimo odborov, prestávka sa nezapočíta). Členovia bez dátumu vstupu tu nie sú.</p>
   </div>

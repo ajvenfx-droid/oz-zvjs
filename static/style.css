@@ -943,3 +943,11 @@ input[type="number"] { font: inherit; padding: 8px 10px; border: 1px solid #c9c2
 /* zoznam na podpis: celé orámovanie aj vpravo (tabuľka sa zmestí do šírky strany) */
 .odmeny-podpisy__tabulka { box-sizing: border-box; width: calc(100% - 4px); margin: 0 2px; }
 @media print { html.tlac-podpisy main, html.tlac-podpisy .sumar { overflow: visible !important; } }
+/* Výročia: nastavenie sledovaných výročí */
+.vyrocia-nastavenie { margin: 8px 0 12px; }
+.vyrocia-nastavenie > summary { cursor: pointer; color: var(--zlata-tmava); font-weight: 600; }
+.vyrocia-roky { display: flex; flex-wrap: wrap; gap: 8px 18px; margin: 10px 0; }
+.vyrocia-rok { display: inline-flex; align-items: center; gap: 6px; }
+.vyrocia-rok input { width: 80px; height: 38px; }
+.vyrocia-rok span { color: #6b6b6b; }
+.vyrocia-rok button.odkaz-tlacidlo { color: #a12a1f; text-decoration: none; }

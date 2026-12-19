@@ -1691,8 +1691,18 @@ def _archiv_obdobi(db):
     return archiv
 
 
-def vyrocia_clenstva(db, slugy, rok, kazdych=5):
-    """Členovia, ktorým v danom roku uplynie 5, 10, 15 … rokov členstva v odboroch (vrátane predošlých období)."""
+VYROCIA_VZOR = [5, 10, 15, 20, 25, 30]
+
+
+def _roky_vyroci(text):
+    """„5, 10, 25“ → [5, 10, 25] (celé kladné čísla do 79, bez opakovania, zoradené)."""
+    roky = sorted({int(x) for x in re.findall(r"\d+", text or "") if 0 < int(x) < 80})
+    return roky
+
+
+def vyrocia_clenstva(db, slugy, rok, kazdych=5, roky_vyroci=None):
+    """Členovia, ktorým v danom roku uplynie 5, 10, 15 … rokov členstva v odboroch (vrátane predošlých období).
+    roky_vyroci: zoznam sledovaných výročí (inak každých `kazdych` rokov)."""
     from datetime import date, timedelta
     archiv = _archiv_obdobi(db)
     mesta = {r["slug"]: r["mesto"] for r in db.execute("SELECT slug, mesto FROM zakladna_organizacia")}
@@ -1706,7 +1716,7 @@ def vyrocia_clenstva(db, slugy, rok, kazdych=5):
         ja = osoby(u)
         obdobia = [(a_od, a_do, "") for o, a_od, a_do in archiv if ja and (o & ja)] + [(od, None, "")]
         jedno = len(obdobia) == 1
-        for roky in range(kazdych, 80, kazdych):
+        for roky in (roky_vyroci or range(kazdych, 80, kazdych)):
             if jedno:
                 try:
                     den = od.replace(year=od.year + roky)
@@ -1736,17 +1746,33 @@ def vyrocia_clenstva(db, slugy, rok, kazdych=5):
 
 def _vyrocia(slugy, zo=None):
     from datetime import date
+    from anketa import nastav, nastavenie
+    db = get_db()
+    kluc = "vyrocia:" + (zo["slug"] if zo else "*")
+    if request.method == "POST":
+        if not g.get("moze_menit", je_spravca()):
+            abort(403)
+        roky = _roky_vyroci(request.form.get("roky", ""))
+        if not roky:
+            flash("Zadaj aspoň jedno výročie (počet rokov).")
+        else:
+            nastav(db, kluc, ", ".join(map(str, roky)))
+            db.commit()
+            flash("Sledované výročia boli uložené.")
+        return redirect(request.full_path)
+    roky_vyroci = _roky_vyroci(nastavenie(db, kluc)) or VYROCIA_VZOR
     rok = request.args.get("rok", "")
     rok = int(rok) if rok.isdigit() and 2000 <= int(rok) <= 2100 else date.today().year + 1
-    zoznam = vyrocia_clenstva(get_db(), slugy, rok)
-    skupiny = {roky: [] for roky in range(5, 35, 5)}  # 5 až 30 rokov sa zobrazujú vždy, aj keď nikto nemá výročie
+    zoznam = vyrocia_clenstva(db, slugy, rok, roky_vyroci=roky_vyroci)
+    skupiny = {roky: [] for roky in roky_vyroci}  # sledované výročia sa zobrazujú vždy, aj keď nikto nemá výročie
     for v in zoznam:
         skupiny.setdefault(v["roky"], []).append(v)
     skupiny = dict(sorted(skupiny.items()))
-    return render_template("evidencia/vyrocia.html", zo=zo, rok=rok, skupiny=skupiny, spolu=len(zoznam))
+    return render_template("evidencia/vyrocia.html", zo=zo, rok=rok, skupiny=skupiny, spolu=len(zoznam),
+                           roky_vyroci=roky_vyroci, moze_nastavit=bool(g.get("moze_menit", je_spravca())))
 
 
-@bp.route("/vyrocia")
+@bp.route("/vyrocia", methods=["GET", "POST"])
 def vyrocia_vsetky():
     if pristup() is None:
         if g.get("clen") is None:
@@ -1758,7 +1784,7 @@ def vyrocia_vsetky():
     return _vyrocia([r["slug"] for r in get_db().execute("SELECT slug FROM zakladna_organizacia")])
 
 
-@bp.route("/<slug>/vyrocia")
+@bp.route("/<slug>/vyrocia", methods=["GET", "POST"])
 @vyzaduj()
 def vyrocia_zo(slug):
     zo = get_db().execute("SELECT * FROM zakladna_organizacia WHERE slug = ?", (slug,)).fetchone()
