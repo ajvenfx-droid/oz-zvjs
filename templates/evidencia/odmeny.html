@@ -143,7 +143,7 @@
     <div class="odmeny-podpisy">
       <h2 class="sumar__podnadpis">Potvrdenie o prevzatí odmeny<span class="odmeny-filter__tlac"></span></h2>
       <table class="odmeny-podpisy__tabulka">
-        <thead><tr><th>#</th><th>Meno</th><th>Ident. číslo</th>{% if not zo %}<th>ZO</th>{% endif %}<th>Členstvo</th><th class="cislo">Suma</th><th>Dátum prevzatia</th><th>Podpis</th></tr></thead>
+        <thead><tr><th>#</th><th>Meno</th><th>Ident. číslo</th>{% if not zo %}<th>ZO</th>{% endif %}<th>Členstvo</th><th class="cislo">Suma</th><th class="odmeny-podpisy__prazdne">Dátum prevzatia</th><th class="odmeny-podpisy__prazdne odmeny-podpisy__podpis">Podpis</th></tr></thead>
         <tbody>
         {% for c in zoznam if c.roky is not none and c.suma %}
           <tr data-pasmo="{{ pasmo_clena(c) }}" data-suma="{{ c.suma or 0 }}"><td class="odmeny-poradie">{{ loop.index }}</td><td>{{ (c.titul ~ ' ') if c.titul }}{{ c.meno }}{{ (', ' ~ c.titul_za) if c.titul_za }}</td><td>{{ c.cislo }}</td>
