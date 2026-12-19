@@ -25,7 +25,7 @@
         <button type="submit" class="tlacidlo">Prepočítať</button>
         <button type="submit" class="tlacidlo tlacidlo--sekundarne" formmethod="post" formaction="{{ request.full_path }}" formnovalidate>Uložiť nastavenie</button>
         {% if vypocitane %}<button type="button" class="tlacidlo tlacidlo--sekundarne" onclick="tlacPodpisy(true)">Vytlačiť zoznam na podpis – všetci</button>
-        <button type="button" class="tlacidlo tlacidlo--sekundarne odmeny-tlac-pasmo" onclick="tlacPodpisy(false)" hidden>Vytlačiť zoznam na podpis – len <span class="odmeny-tlac-pasmo__nazov"></span></button>{% endif %}
+        <button type="button" class="tlacidlo tlacidlo--sekundarne odmeny-tlac-pasmo" onclick="tlacPodpisy(false)" hidden>Vytlačiť zoznam na podpis – <span class="odmeny-tlac-pasmo__nazov"></span></button>{% endif %}
       </div>
     </form>
     <p class="info" data-sposob="pevne">Každý člen dostane sumu podľa toho, koľko rokov je členom. Napríklad riadky do 3 rokov 0 €, do 5 rokov 50 € a posledný riadok „a viac rokov“ 80 € znamenajú: kto je členom menej ako 3 roky, dostane 0 €, od 3 do 5 rokov 50 € a od 5 rokov 80 €.
