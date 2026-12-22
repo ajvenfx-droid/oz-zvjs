@@ -1877,7 +1877,8 @@ def _vyrocia(slugy, zo=None):
     jubilea = {}
     for v in narodeniny:
         jubilea.setdefault(v["vek"], []).append(v)
-    return render_template("evidencia/vyrocia.html", zo=zo, rok=rok, skupiny=skupiny, spolu=len(zoznam),
+    zobrazit = "narodeniny" if request.args.get("zobrazit") == "narodeniny" else "clenstvo"
+    return render_template("evidencia/vyrocia.html", zo=zo, rok=rok, skupiny=skupiny, spolu=len(zoznam), zobrazit=zobrazit,
                            jubilea=jubilea, spolu_jubilea=len(narodeniny),
                            roky_vyroci=roky_vyroci, moze_nastavit=bool(g.get("moze_menit", je_spravca())))
 
