@@ -50,7 +50,7 @@
     <div class="moje-udaje">
     {% for i, s in polia %}
       <label class="mu-pole{% if i in povinne %} mu-pole--povinne{% endif %}">
-        <span class="mu-pole__nazov">{{ s|stlpec }}{% if i in povinne %} <span class="povinne-hviezda" title="povinný údaj">*</span>{% endif %}:</span>
+        <span class="mu-pole__nazov">{{ s|stlpec }}{% if i in povinne %} <span class="povinne-hviezda" title="povinný údaj">*</span>{% endif %}</span>
         {% if s in tituly %}
         <input type="text" name="st_{{ i }}" value="{{ clen.udaje.get(s, '') }}" data-list="tituly-{{ i }}" autocomplete="off" class="titul-vstup"
                oninput="if (this.value) this.setAttribute('list', this.dataset.list); else this.removeAttribute('list');">
