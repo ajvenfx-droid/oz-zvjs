@@ -157,7 +157,7 @@
     <summary><strong>Zoznam členov</strong> ({{ clenovia|length }}{% if hladat %}, hľadanie „{{ hladat }}“{% endif %})</summary>
     <h1 class="nadpis">Zoznam členov</h1>
     <p class="info">Počet: <strong>{{ clenovia|length }}</strong>{% if hladat %} · hľadanie „{{ hladat }}“{% endif %}
-      · <a class="zoznam-clenov__excel" href="{{ url_for('evidencia.export_xlsx', slug=zo.slug, hladat=hladat or None, zoradit=zoradit) }}">Stiahnuť Excel (.xlsx)</a></p>
+      · <a class="zoznam-clenov__excel" href="{{ url_for('evidencia.export_xlsx', slug=zo.slug, hladat=hladat or None, zoradit=zoradit) }}">Stiahnuť zoznam</a></p>
     <form method="get" action="{{ url_for('evidencia.zo', slug=zo.slug) }}" class="zoznam-clenov__zoradenie"
           onsubmit="if (!this.hladat.value) this.action += '#zoznam';">
       <input type="text" name="hladat" value="{{ hladat }}" placeholder="Hľadať priezvisko, meno, číslo, e-mail…"
