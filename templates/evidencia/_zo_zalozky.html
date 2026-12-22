@@ -45,7 +45,7 @@
         {% if na_zo and zmeny %}<a data-cast="zmeny" href="#!zmeny" onclick="return prepniCast('zmeny');">Zmeny údajov od členov ({{ zmeny|length }})</a>
         {% elif h.zmeny %}<a href="{{ zo_url }}#!zmeny">Zmeny údajov od členov ({{ h.zmeny }})</a>{% endif %}
         {% if h.menit %}{{ odkaz('fotky', 'Nahrať fotky hromadne', url_for('evidencia.fotky_zo', slug=slug_zo)) }}{% endif %}
-        {{ odkaz('vyrocia', 'Výročia členstva', url_for('evidencia.vyrocia_zo', slug=slug_zo)) }}
+        {{ odkaz('vyrocia', 'Výročia a jubileá', url_for('evidencia.vyrocia_zo', slug=slug_zo)) }}
         {% if h.menit %}{{ odkaz('odmeny', 'Odmeny podľa členstva', url_for('evidencia.odmeny_zo', slug=slug_zo)) }}{% endif %}
         {{ odkaz('excel', 'Stiahnuť Excel (.xlsx)', url_for('evidencia.export_xlsx', slug=slug_zo, hladat=(hladat or None) if na_zo else None, zoradit=zoradit if na_zo else None)) }}
       </div>
