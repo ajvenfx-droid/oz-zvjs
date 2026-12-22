@@ -998,3 +998,7 @@ input[type="number"] { font: inherit; padding: 8px 10px; border: 1px solid #c9c2
 .prepinac__pocet { display: inline-block; min-width: 28px; padding: 2px 9px; border-radius: 999px; font-size: .85em; text-align: center; background: var(--modra-svetla); color: var(--zlata-tmava); }
 .prepinac a[aria-current] .prepinac__pocet { background: #fff; }
 .zoznam-clenov__excel { font-style: normal; font-weight: 600; }
+/* Organizačná štruktúra: výbor ZO a revízna komisia vedľa seba */
+.struktura-stlpce { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 12px 40px; align-items: start; }
+.struktura-stlpec > h3:first-child { margin-top: 0; }
+.struktura-stlpec select { max-width: 100%; }
