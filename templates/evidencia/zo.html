@@ -143,7 +143,9 @@
         <thead><tr><th>Kedy</th><th>Člen</th><th>Zmena</th></tr></thead>
         <tbody>
           {% for z in zmeny %}
-            <tr><td>{{ z.cas }}</td><td>{{ z.meno }} ({{ z.cislo }})</td>
+            <tr><td>{% if moze_menit %}<form method="post" action="{{ url_for('evidencia.zmena_odstranit', slug=zo.slug, zmena_id=z.id) }}" class="zmena-odstranit"
+                  onsubmit="return confirm('Odstrániť tento záznam zo zoznamu zmien? Údaje člena sa nezmenia.');">
+                  <button type="submit" title="Odstrániť záznam" aria-label="Odstrániť záznam">&#10005;</button></form>{% endif %}{{ z.cas }}</td><td>{{ z.meno }} ({{ z.cislo }})</td>
               <td>{% for st, stare, nove in z.zmeny %}{{ st|stlpec }}: {{ stare or '–' }} → <strong>{{ nove or '–' }}</strong><br>{% endfor %}</td></tr>
           {% endfor %}
         </tbody>
