@@ -59,6 +59,7 @@ def skorsi_vstup(stare, nove):
 
 # Kratšie názvy stĺpcov na zobrazenie (v dátach a súboroch zostávajú pôvodné).
 KRATKE_NAZVY = {
+    "Meno poisteného": "Meno",
     "Priezvisko / Názov poisteného": "Priezvisko",
     "Adresa trvalého pobytu – ulica, číslo domu": "Ulica",
     "Adresa trvalého pobytu – mesto": "Mesto",
