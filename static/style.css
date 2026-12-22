@@ -989,5 +989,12 @@ input[type="number"] { font: inherit; padding: 8px 10px; border: 1px solid #c9c2
 .zmena-odstranit { display: inline; margin: 0 8px 0 0; }
 .zmena-odstranit button { background: none; border: 1px solid #d8a0a0; border-radius: 50%; color: #a00; width: 22px; height: 22px; padding: 0; font-size: 12px; line-height: 1; cursor: pointer; vertical-align: 1px; }
 .zmena-odstranit button:hover { background: #fbeaea; }
-.vyrocia-prepinac { display: flex; flex-wrap: wrap; gap: 10px; margin: 14px 0 6px; }
+/* prepínač Výročia členstva / Okrúhle narodeniny */
+.prepinac { display: inline-flex; flex-wrap: wrap; margin: 4px 0 18px; border: 2px solid var(--zlata-tmava); border-radius: 999px; overflow: hidden; background: #fff; }
+.prepinac a { display: inline-flex; align-items: center; gap: 10px; padding: 11px 26px; font-weight: 700; color: var(--zlata-tmava); text-decoration: none; transition: background .15s, color .15s; }
+.prepinac a + a { border-left: 2px solid var(--zlata-tmava); }
+.prepinac a:hover { background: var(--modra-svetla); }
+.prepinac a[aria-current] { background: var(--zlata-tmava); color: #fff; }
+.prepinac__pocet { display: inline-block; min-width: 28px; padding: 2px 9px; border-radius: 999px; font-size: .85em; text-align: center; background: var(--modra-svetla); color: var(--zlata-tmava); }
+.prepinac a[aria-current] .prepinac__pocet { background: #fff; }
 .zoznam-clenov__excel { font-style: normal; font-weight: 600; }

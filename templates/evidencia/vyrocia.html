@@ -5,6 +5,10 @@
   <div class="netlacit">
     {% if zo %}<h1 class="nadpis">Výročia a jubileá</h1>
     {% else %}<a class="spat" href="{{ url_for('evidencia.prehlad') }}">&larr; Evidencia členov</a>{% endif %}
+    <nav class="prepinac" aria-label="Čo zobraziť">
+      <a href="?rok={{ rok }}&amp;zobrazit=clenstvo"{% if zobrazit == 'clenstvo' %} aria-current="page"{% endif %}>Výročia členstva <span class="prepinac__pocet">{{ spolu }}</span></a>
+      <a href="?rok={{ rok }}&amp;zobrazit=narodeniny"{% if zobrazit == 'narodeniny' %} aria-current="page"{% endif %}>Okrúhle narodeniny <span class="prepinac__pocet">{{ spolu_jubilea }}</span></a>
+    </nav>
     <form method="get" class="formular prezencna-nastavenie">
       <label class="pole"><span class="pole__nazov">Rok</span>
         <input type="number" name="rok" value="{{ rok }}" min="2000" max="2100" onchange="this.form.submit()"></label>
@@ -12,10 +16,6 @@
       <button type="submit" class="tlacidlo tlacidlo--sekundarne">Zobraziť</button>
       <button type="button" class="tlacidlo" onclick="window.print()">Vytlačiť / uložiť ako PDF</button>
     </form>
-    <p class="vyrocia-prepinac">
-      <a class="tlacidlo{% if zobrazit != 'clenstvo' %} tlacidlo--sekundarne{% endif %}" href="?rok={{ rok }}&amp;zobrazit=clenstvo">Výročia členstva ({{ spolu }})</a>
-      <a class="tlacidlo{% if zobrazit != 'narodeniny' %} tlacidlo--sekundarne{% endif %}" href="?rok={{ rok }}&amp;zobrazit=narodeniny">Okrúhle narodeniny ({{ spolu_jubilea }})</a>
-    </p>
     {% if zobrazit == 'clenstvo' %}
     {% if moze_nastavit %}
     <details class="vyrocia-nastavenie">
