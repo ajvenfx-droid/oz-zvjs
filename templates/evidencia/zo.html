@@ -75,7 +75,9 @@
   <section class="zoznam-clenov" id="struktura" hidden>
     <h1 class="nadpis">Organizačná štruktúra</h1>
 
-    <h3>Výbor ZO</h3>
+    <div class="struktura-stlpce">
+    <div class="struktura-stlpec">
+    <h3>Členovia výboru ZO</h3>
     <p>Predseda: <strong>{{ vedenie.predseda.meno if vedenie.predseda else '–' }}</strong>
       · Podpredseda: <strong>{{ vedenie.podpredseda.meno if vedenie.podpredseda else '–' }}</strong></p>
     {% if nastavuje %}
@@ -90,7 +92,7 @@
       </form>
     {% endif %}
 
-    <p class="pole__nazov">Členovia výboru ZO</p>
+    <p class="pole__nazov">Ďalší členovia výboru</p>
     {% if organy.vybor %}
       <ul class="zoznam-organu">
         {% for o in organy.vybor %}
@@ -113,7 +115,9 @@
       </form>
     {% endif %}
 
-    <h3>Revízna komisia</h3>
+    </div>
+    <div class="struktura-stlpec">
+    <h3>Členovia revíznej komisie</h3>
     {% for miesto, nazov in rk_miesta %}
       <p>{{ nazov }}: <strong>{{ organy[miesto][0].meno if organy[miesto] else '–' }}</strong></p>
     {% endfor %}
@@ -129,6 +133,8 @@
         <button type="submit" class="tlacidlo">Uložiť revíznu komisiu</button>
       </form>
     {% endif %}
+    </div>
+    </div>
 
     {% if nastavuje %}
       <p class="info">{% if predseda_zo %}Podpredsedu, výbor ZO a revíznu komisiu vyberá predseda ZO.{% else %}Predsedu vyberá správca, ostatných vyberie predseda ZO.{% endif %}
