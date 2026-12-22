@@ -809,7 +809,7 @@ def zo(slug):
     zo, stlpce, clenovia, nahrate = _nacitaj_zo(slug)
     clenovia, hladat, zoradit = _vyber(clenovia)
     zmeny = [dict(r) | {"zmeny": json.loads(r["zmeny"])} for r in get_db().execute(
-        "SELECT cas, meno, cislo, zmeny FROM evidencia_zmena WHERE zo_slug = ? ORDER BY id DESC LIMIT 30", (slug,))]
+        "SELECT id, cas, meno, cislo, zmeny FROM evidencia_zmena WHERE zo_slug = ? ORDER BY id DESC LIMIT 30", (slug,))]
     vsetci = _nacitaj_zo(slug)[2]
     mena = sorted({f"{c['udaje'].get('Priezvisko / Názov poisteného', '')} {c['udaje'].get('Meno poisteného', '')}".strip()
                    for c in vsetci} - {""}, key=abecedne)
@@ -847,6 +847,17 @@ def zo(slug):
                                [c for c in vsetci if c["udaje"].get("Identifikačné číslo")],
                                key=lambda c: (abecedne(c["udaje"].get("Priezvisko / Názov poisteného", "")),
                                               abecedne(c["udaje"].get("Meno poisteného", "")))))
+
+
+@bp.route("/<slug>/zmena/<int:zmena_id>/odstranit", methods=["POST"])
+@vyzaduj(menit=True)
+def zmena_odstranit(slug, zmena_id):
+    """Odstráni len záznam zo zoznamu „Zmeny údajov“; údaje člena zostávajú bez zmeny."""
+    db = get_db()
+    db.execute("DELETE FROM evidencia_zmena WHERE id = ? AND zo_slug = ?", (zmena_id, slug))
+    db.commit()
+    flash("Záznam o zmene bol odstránený.")
+    return redirect(url_for("evidencia.zo", slug=slug) + "#!zmeny")
 
 
 FUNKCIE = ("predseda", "podpredseda")
