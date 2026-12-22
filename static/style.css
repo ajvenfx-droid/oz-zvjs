@@ -989,3 +989,4 @@ input[type="number"] { font: inherit; padding: 8px 10px; border: 1px solid #c9c2
 .zmena-odstranit { display: inline; margin: 0 8px 0 0; }
 .zmena-odstranit button { background: none; border: 1px solid #d8a0a0; border-radius: 50%; color: #a00; width: 22px; height: 22px; padding: 0; font-size: 12px; line-height: 1; cursor: pointer; vertical-align: 1px; }
 .zmena-odstranit button:hover { background: #fbeaea; }
+.sumar--jubilea { margin-top: 32px; }

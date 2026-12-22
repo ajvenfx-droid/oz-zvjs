@@ -1,9 +1,9 @@
 {% extends "base.html" %}
-{% block title %}Výročia členstva {{ rok }} – {{ nazov_zvazu }}{% endblock %}
+{% block title %}Výročia a jubileá {{ rok }} – {{ nazov_zvazu }}{% endblock %}
 {% block content %}
   {% if zo %}{% set slug_zo, aktivna = zo.slug, 'vyrocia' %}{% include "evidencia/_zo_zalozky.html" %}{% endif %}
   <div class="netlacit">
-    {% if zo %}<h1 class="nadpis">Výročia</h1>
+    {% if zo %}<h1 class="nadpis">Výročia a jubileá</h1>
     {% else %}<a class="spat" href="{{ url_for('evidencia.prehlad') }}">&larr; Evidencia členov</a>{% endif %}
     <form method="get" class="formular prezencna-nastavenie">
       <label class="pole"><span class="pole__nazov">Rok</span>
@@ -47,8 +47,9 @@
     {% endif %}
     <p class="info">Počíta sa celková dĺžka členstva v odboroch od dátumu vstupu, vrátane predošlých období člena z archívu
       (ak bol medzitým mimo odborov, prestávka sa nezapočíta). Členovia bez dátumu vstupu tu nie sú.</p>
+    <p class="info">Skok na: <a href="#clenstvo">Výročia členstva ({{ spolu }})</a> · <a href="#jubilea">Okrúhle narodeniny ({{ spolu_jubilea }})</a></p>
   </div>
-  <div class="sumar">
+  <div class="sumar" id="clenstvo">
     <h1 class="sumar__nadpis">Výročia členstva v odboroch v roku {{ rok }}{% if zo %} – ZO {{ zo.mesto }}{% endif %}</h1>
     <p class="sumar__info">Spolu členov s výročím: <strong>{{ spolu }}</strong>
       {% for roky, clenovia in skupiny.items() %} · {{ roky }} rokov: <strong>{{ clenovia|length }}</strong>{% endfor %}</p>
@@ -68,6 +69,27 @@
       </div>
     {% else %}
       <p class="info">V roku {{ rok }} nemá nikto okrúhle výročie členstva.</p>
+    {% endfor %}
+  </div>
+  <div class="sumar sumar--jubilea" id="jubilea">
+    <h1 class="sumar__nadpis">Okrúhle narodeniny v roku {{ rok }}{% if zo %} – ZO {{ zo.mesto }}{% endif %}</h1>
+    <p class="sumar__info">Spolu členov s okrúhlymi narodeninami: <strong>{{ spolu_jubilea }}</strong>
+      {% for vek, clenovia in jubilea.items() %} · {{ vek }} rokov: <strong>{{ clenovia|length }}</strong>{% endfor %}</p>
+    {% for vek, clenovia in jubilea.items() %}
+      <div class="sumar__otazka">
+        <h2>{{ vek }} rokov ({{ clenovia|length }})</h2>
+        <table class="sumar__tabulka">
+          <tr><th>Dátum narodenín</th><th>Meno</th><th>Ident. číslo</th>{% if not zo %}<th>ZO</th>{% endif %}<th>Dátum narodenia</th></tr>
+          {% for c in clenovia %}
+            <tr><td>{{ c.den.strftime('%d.%m.%Y') }}</td>
+              <td>{{ (c.titul ~ ' ') if c.titul }}{{ c.meno }}{{ (', ' ~ c.titul_za) if c.titul_za }}</td>
+              <td>{{ c.cislo }}</td>{% if not zo %}<td>{{ c.mesto }}</td>{% endif %}
+              <td>{{ c.narodenie.strftime('%d.%m.%Y') }}</td></tr>
+          {% endfor %}
+        </table>
+      </div>
+    {% else %}
+      <p class="info">V roku {{ rok }} nemá nikto z členov okrúhle narodeniny. Členovia bez dátumu narodenia tu nie sú.</p>
     {% endfor %}
   </div>
 {% endblock %}

@@ -1825,6 +1825,30 @@ def vyrocia_clenstva(db, slugy, rok, kazdych=5, roky_vyroci=None):
     return vysledok
 
 
+def okruhle_narodeniny(db, slugy, rok, kazdych=10):
+    """Aktívni členovia, ktorí v danom roku dovŕšia okrúhly vek (20, 30, 40 … rokov)."""
+    from datetime import date
+    mesta = {r["slug"]: r["mesto"] for r in db.execute("SELECT slug, mesto FROM zakladna_organizacia")}
+    vysledok = []
+    for r in db.execute("SELECT id, zo_slug, udaje FROM evidencia_clen WHERE zo_slug IN (%s)" % ",".join("?" * len(slugy)), slugy):
+        u = json.loads(r["udaje"])
+        narodenie = _den(u.get("Dátum narodenia"))
+        if not narodenie or _den(u.get("Dátum výstupu z poistenia")):
+            continue
+        vek = rok - narodenie.year
+        if vek <= 0 or vek % kazdych:
+            continue
+        try:
+            den = narodenie.replace(year=rok)
+        except ValueError:  # 29. február v neprestupnom roku
+            den = date(rok, 2, 28)
+        vysledok.append({"vek": vek, "den": den, "id": r["id"], "zo_slug": r["zo_slug"], "mesto": mesta.get(r["zo_slug"], ""),
+                         "titul": u.get("Titul", ""), "meno": cele_meno(u), "titul_za": u.get("Titul za menom", ""),
+                         "cislo": re.sub(r"\s+", "", u.get("Identifikačné číslo", "")), "narodenie": narodenie})
+    vysledok.sort(key=lambda v: (v["vek"], v["den"], abecedne(v["meno"])))
+    return vysledok
+
+
 def _vyrocia(slugy, zo=None):
     from datetime import date
     from anketa import nastav, nastavenie
@@ -1849,7 +1873,12 @@ def _vyrocia(slugy, zo=None):
     for v in zoznam:
         skupiny.setdefault(v["roky"], []).append(v)
     skupiny = dict(sorted(skupiny.items()))
+    narodeniny = okruhle_narodeniny(db, slugy, rok)
+    jubilea = {}
+    for v in narodeniny:
+        jubilea.setdefault(v["vek"], []).append(v)
     return render_template("evidencia/vyrocia.html", zo=zo, rok=rok, skupiny=skupiny, spolu=len(zoznam),
+                           jubilea=jubilea, spolu_jubilea=len(narodeniny),
                            roky_vyroci=roky_vyroci, moze_nastavit=bool(g.get("moze_menit", je_spravca())))
 
 
