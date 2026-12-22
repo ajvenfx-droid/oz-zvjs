@@ -1216,6 +1216,32 @@ def uprav_clena(slug, clen_id=None):
             if udaje.get(st):
                 udaje[st] = standard_titul(udaje[st]) or udaje[st]
         farba = clen["farba"]  # farba riadku sa vo formulári nenastavuje, ostáva z nahratého zoznamu
+        nova_foto = None
+        subor = request.files.get("foto") if clen_id is None else None
+        if subor and subor.filename:  # fotka na preukaz pri pridaní nového člena (nepovinná)
+            data = subor.read()
+            chyba_foto = None
+            if len(data) > MAX_FOTO:
+                chyba_foto = "Fotka je príliš veľká (najviac 8 MB)."
+            elif data:
+                try:
+                    data, novy_typ = uprav_fotku(data)
+                    typ = novy_typ or subor.mimetype or ""
+                    if typ.startswith("image/"):
+                        nova_foto = (typ, data)
+                    else:
+                        chyba_foto = "Súbor nie je obrázok."
+                except Exception:
+                    chyba_foto = "Súbor sa nepodarilo otvoriť ako obrázok. Použite fotku vo formáte JPG alebo PNG."
+            if chyba_foto:
+                flash(chyba_foto + " Vyberte fotku znova.")
+                clen = {"farba": clen["farba"], "udaje": udaje}
+                return _formular_clena(db, zo, stlpce, clen, clen_id)
+        if nova_foto:
+            udaje["Fotka"] = udaje.get("Fotka") or "áno"
+            db.execute("INSERT INTO evidencia_foto (kluc, typ, data, verzia) VALUES (?, ?, ?, ?) "
+                       "ON CONFLICT(kluc) DO UPDATE SET typ = excluded.typ, data = excluded.data, verzia = excluded.verzia",
+                       (kluc_clena(udaje), nova_foto[0], nova_foto[1], datetime.now().strftime("%Y%m%d%H%M%S")))
         if clen_id is None:
             poradie = db.execute("SELECT COALESCE(MAX(poradie), 0) + 1 FROM evidencia_clen WHERE zo_slug = ?",
                                  (slug,)).fetchone()[0]

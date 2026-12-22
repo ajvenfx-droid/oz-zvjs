@@ -44,9 +44,31 @@
             <input type="file" name="foto" accept="image/*" hidden onchange="this.form.submit()"></label>
         </form>
       {% endif %}
+    {% else %}
+      <div class="mu-foto">
+        <label class="foto-clena foto-clena--pozadie foto-clena--prazdna" id="nova-foto" title="Vložiť fotku na preukaz">
+          <span>Fotka na preukaz<br><strong>Vložiť fotku</strong><br><small>(nepovinné)</small></span>
+          <input type="file" name="foto" form="formular-clena" accept="image/*" hidden onchange="ukazFotku(this)"></label>
+        <button type="button" class="foto-zmazat" id="nova-foto-zmazat" style="top: 6px" hidden title="Odstrániť fotku" aria-label="Odstrániť fotku" onclick="zrusFotku()">&#128465;</button>
+      </div>
+      <script>
+        function ukazFotku(el) {
+          var l = document.getElementById('nova-foto'), f = el.files && el.files[0];
+          if (!f) return zrusFotku();
+          l.style.backgroundImage = 'url(' + URL.createObjectURL(f) + ')';
+          l.classList.remove('foto-clena--prazdna'); l.querySelector('span').hidden = true;
+          document.getElementById('nova-foto-zmazat').hidden = false;
+        }
+        function zrusFotku() {
+          var l = document.getElementById('nova-foto');
+          l.querySelector('input').value = ''; l.style.backgroundImage = '';
+          l.classList.add('foto-clena--prazdna'); l.querySelector('span').hidden = false;
+          document.getElementById('nova-foto-zmazat').hidden = true;
+        }
+      </script>
     {% endif %}
     <div class="mu-data">
-  <form method="post" class="formular">
+  <form method="post" class="formular" id="formular-clena"{% if not clen_id %} enctype="multipart/form-data"{% endif %}>
     <div class="moje-udaje">
     {% for i, s in polia %}
       <label class="mu-pole{% if i in povinne %} mu-pole--povinne{% endif %}">
