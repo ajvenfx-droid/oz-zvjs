@@ -856,7 +856,6 @@ def zmena_odstranit(slug, zmena_id):
     db = get_db()
     db.execute("DELETE FROM evidencia_zmena WHERE id = ? AND zo_slug = ?", (zmena_id, slug))
     db.commit()
-    flash("Záznam o zmene bol odstránený.")
     return redirect(url_for("evidencia.zo", slug=slug) + "#!zmeny")
 
 
