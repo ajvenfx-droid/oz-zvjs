@@ -1002,3 +1002,28 @@ input[type="number"] { font: inherit; padding: 8px 10px; border: 1px solid #c9c2
 .struktura-stlpce { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 12px 40px; align-items: start; }
 .struktura-stlpec > h3:first-child { margin-top: 0; }
 .struktura-stlpec select { max-width: 100%; }
+/* --- Mobil (užšie než 1000 px): stránky ZO – kompaktná hlavička a záložky ako rovnaké tlačidlá v dvoch stĺpcoch.
+   Na PC (1000 px a viac) sa nič nemení. --- */
+@media (max-width: 999.98px) {
+  main.obsah:has(> .zo-bok) { padding-top: 18px; }
+  .zo-hlava .nadpis { font-size: 1.1rem; margin-bottom: 10px; gap: 12px; }
+  .zo-hlava .nadpis::before { width: 22px; min-height: 22px; }
+  .zo-hlava__nazov { font-size: 0.78rem; line-height: 1.4; }
+  .zo-hlava__adresa { font-size: 0.78rem; line-height: 1.4; margin-bottom: 12px; }
+  .zo-hlava__upravit { font-size: 0.78rem; }
+  .zo-bok .zo-bok__tlacidla { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .zo-bok .zo-bok__tlacidla > .tlacidlo { order: 0; margin: 0; width: auto; justify-self: stretch; padding: 10px 6px; text-align: center;
+    font-size: 0.92rem; line-height: 1.2; display: flex; align-items: center; justify-content: center; min-height: 46px; }
+  /* nepárny počet tlačidiel: posledné cez celú šírku */
+  .zo-bok .zo-bok__tlacidla > a.tlacidlo:last-of-type:nth-of-type(odd) { grid-column: 1 / -1; }
+  .zo-bok .tlacidlo[aria-current] { box-shadow: inset 0 -4px 0 rgba(0, 0, 0, 0.35); }
+  /* podzáložky (Archív, Kvartálne zmeny… / Prezenčná listina, Voľby) pod tlačidlami, tiež v dvoch stĺpcoch */
+  .zo-bok .zo-bok__tlacidla > .zo-odkazy { order: 1; grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 1fr;
+    gap: 6px; margin: 2px 0 0; width: auto; }
+  .zo-bok .zo-bok__tlacidla > .zo-odkazy--schodza { order: 2; }
+  .zo-bok .zo-bok__tlacidla > .zo-odkazy.zo-odkazy--tlmene { display: none; }
+  .zo-bok .zo-odkazy a { display: flex; align-items: center; justify-content: center; text-align: center; min-height: 40px;
+    padding: 6px; font-size: 0.85rem; line-height: 1.2; border: 1px solid #d9cda5; border-radius: 6px; background: #faf6ea; }
+  .zo-bok .zo-odkazy a:hover { text-decoration: none; background: #f1e8cf; }
+  .zo-bok .zo-odkazy a[aria-current] { background: #efe3bd; border-color: var(--zlata-tmava); }
+}
